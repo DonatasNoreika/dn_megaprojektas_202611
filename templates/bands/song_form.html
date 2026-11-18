@@ -1,0 +1,59 @@
+{% extends "bands/band_base.html" %}
+{% block band_content %}
+<div class="card shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="h4 mb-4">
+      {% if song %}Redaguoti „{{ song.title }}“{% else %}Nauja daina{% if setlist %} <span class="fs-6 text-body-secondary">(bus įdėta į „{{ setlist.name }}“)</span>{% elif album %} <span class="fs-6 text-body-secondary">(bus įdėta į albumą „{{ album.title }}“)</span>{% endif %}{% endif %}
+    </h2>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="form-label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+          {{ form.title }}
+          {% for e in form.title.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="{{ form.duration_text.id_for_label }}">{{ form.duration_text.label }}</label>
+          <div class="input-group">
+            {{ form.duration_text }}
+            <button type="button" class="btn btn-outline-secondary" title="Paimti trukmę iš garso failo"
+                    data-duration-from-audio
+                    data-target="{{ form.duration_text.id_for_label }}"
+                    data-file-input="{{ form.audio.id_for_label }}"
+                    {% if form.instance.audio %}data-current-url="{{ form.instance.audio.url }}"{% endif %}>{% icon "clock" %} Iš failo</button>
+          </div>
+          <div class="form-text" id="duration-info"></div>
+          {% for e in form.duration_text.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="{{ form.starts_with.id_for_label }}">{{ form.starts_with.label }}</label>
+          {{ form.starts_with }}
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.audio.id_for_label }}">{{ form.audio.label }}</label>
+          {% if form.instance.audio %}
+            <audio controls preload="metadata" src="{{ form.instance.audio.url }}" class="w-100 mb-2"></audio>
+            <div class="form-check mb-2">
+              {{ form.remove_audio }}
+              <label class="form-check-label" for="{{ form.remove_audio.id_for_label }}">{{ form.remove_audio.label }}</label>
+            </div>
+          {% endif %}
+          {{ form.audio }}
+          {% for e in form.audio.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+          <div class="form-text">MP3, WAV, M4A, OGG, FLAC – dydis neribojamas.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.lyrics.id_for_label }}">{{ form.lyrics.label }}</label>
+          {{ form.lyrics }}
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Išsaugoti</button>
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Atšaukti</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

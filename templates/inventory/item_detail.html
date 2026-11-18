@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} – Inventorius{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'inventory:index' %}">Inventorius</a></li>
+    {% for a in ancestors %}
+      <li class="breadcrumb-item"><a href="{% url 'inventory:item_detail' a.pk %}">{{ a.name }}</a></li>
+    {% endfor %}
+    <li class="breadcrumb-item active">{{ item.name }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    {% if item.photo %}
+      <a href="{{ item.photo.url }}" target="_blank" title="Atidaryti visą nuotrauką">
+        <img src="{{ item.photo.url }}" class="img-fluid rounded shadow-sm item-photo" alt="{{ item.name }}">
+      </a>
+    {% else %}
+      <div class="rounded bg-body-tertiary d-flex align-items-center justify-content-center item-photo-empty">
+        <span class="display-1">{% icon "box" %}</span>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-7">
+    <h1 class="h3">{{ item.name }}</h1>
+    <dl class="row mb-3">
+      <dt class="col-sm-4">Vieta</dt>
+      <dd class="col-sm-8">
+        {% with loc=item.effective_location %}
+          {% if loc %}
+            <a href="{% url 'inventory:index' %}?location={{ loc.pk }}">{% icon "pin" %} {{ loc.name }}</a>
+            {% if item.location_inherited %}<span class="text-body-secondary small">(paveldėta)</span>{% endif %}
+          {% else %}<span class="text-body-secondary">—</span>{% endif %}
+        {% endwith %}
+      </dd>
+      <dt class="col-sm-4">Priklauso</dt>
+      <dd class="col-sm-8">
+        {% if item.parent %}<a href="{% url 'inventory:item_detail' item.parent.pk %}">{% icon "inside" %} {{ item.parent.name }}</a>{% else %}<span class="text-body-secondary">—</span>{% endif %}
+      </dd>
+      <dt class="col-sm-4">Atnaujinta</dt>
+      <dd class="col-sm-8 text-body-secondary">{{ item.updated_at|date:"Y-m-d H:i" }}</dd>
+    </dl>
+    {% if item.description %}
+      <p class="mb-4">{{ item.description|linebreaksbr }}</p>
+    {% endif %}
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'inventory:item_edit' item.pk %}" class="btn btn-primary">{% icon "edit" %} Redaguoti</a>
+      <a href="{% url 'inventory:item_create' %}?parent={{ item.pk }}" class="btn btn-outline-primary">{% icon "plus" %} Įdėti daiktą į vidų</a>
+      <button class="btn btn-outline-danger ms-auto"
+              hx-post="{% url 'inventory:item_delete' item.pk %}"
+              hx-confirm="Ištrinti „{{ item.name }}“?{% if children %} Vidiniai daiktai neliks priskirti jokiam daiktui.{% endif %}">
+        {% icon "trash" %} Trinti
+      </button>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5 mt-5 mb-3">Viduje <span class="text-body-secondary fs-6">({{ children|length }})</span></h2>
+{% if children %}
+  <div class="row row-cols-2 row-cols-md-4 row-cols-xl-5 g-3">
+    {% for item in children %}
+      <div class="col">{% include "inventory/partials/item_card.html" %}</div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-body-secondary">Šiame daikte nieko nėra.</p>
+{% endif %}
+{% endblock %}

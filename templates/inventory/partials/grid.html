@@ -1,0 +1,25 @@
+<input type="hidden" id="filter-location" name="location" value="{{ location_param }}">
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">{{ title }} <span class="text-body-secondary fs-6">({{ items|length }})</span></h1>
+  {% if current_location %}
+    <button class="btn btn-outline-danger btn-sm"
+            hx-post="{% url 'inventory:location_delete' current_location.pk %}"
+            hx-confirm="Ištrinti vietą „{{ current_location.name }}“? Jos daiktai liks be vietos.">
+      Trinti vietą
+    </button>
+  {% endif %}
+</div>
+
+{% if items %}
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+    {% for item in items %}
+      <div class="col">{% include "inventory/partials/item_card.html" %}</div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center text-body-secondary py-5">
+    <div class="fs-1 empty-icon">{% icon "empty" %}</div>
+    {% if q %}Pagal „{{ q }}“ nieko nerasta.{% else %}Daiktų dar nėra.{% endif %}
+  </div>
+{% endif %}

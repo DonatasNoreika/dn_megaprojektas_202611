@@ -1,0 +1,9 @@
+<form method="post" action="{% url 'toggle_theme' %}" class="d-inline">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" class="btn {% if ui_style == 'modern' %}btn-outline-secondary{% else %}btn-outline-light{% endif %} btn-sm my-1 my-lg-0 me-lg-1 theme-toggle"
+          hx-post="{% url 'toggle_theme' %}" hx-target="closest form" hx-swap="outerHTML"
+          title="{% if theme == 'dark' %}Įjungti šviesią temą{% else %}Įjungti tamsią temą{% endif %}">
+    {% if theme == 'dark' %}{% icon "sun" %} Šviesi{% else %}{% icon "moon" %} Tamsi{% endif %}
+  </button>
+</form>

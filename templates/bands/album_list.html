@@ -1,0 +1,28 @@
+{% extends "bands/band_base.html" %}
+{% load bands_tags %}
+{% block band_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0">Albumai</h2>
+  <a href="{% url 'bands:album_create' band.pk %}" class="btn btn-primary">{% icon "plus" %} Naujas albumas</a>
+</div>
+{% if albums %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    {% for a in albums %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <div class="fs-2 icon-tile">{% icon "disc" %}</div>
+            <a href="{% url 'bands:album_detail' band.pk a.pk %}" class="stretched-link text-decoration-none">
+              <h3 class="h5 mb-1">{{ a.title }}</h3>
+            </a>
+            <div class="small text-body-secondary">{% if a.year %}{{ a.year }} · {% endif %}{{ a.track_count }} dain.{% if a.total %} · {% icon "clock" %} {{ a.total|mmss }}{% endif %}</div>
+            {% if a.description %}<p class="small mt-2 mb-0">{{ a.description|truncatechars:100 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center text-body-secondary py-5"><div class="fs-1 empty-icon">{% icon "disc" %}</div>Albumų dar nėra.</div>
+{% endif %}
+{% endblock %}

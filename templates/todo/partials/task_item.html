@@ -1,0 +1,43 @@
+<li class="list-group-item d-flex align-items-start gap-3 task-item sortable-item" id="task-{{ task.pk }}">
+  <input type="hidden" name="order" value="{{ task.pk }}">
+  <span class="drag-handle text-body-secondary" title="Tempkite">{% icon "grip" %}</span>
+  <input class="form-check-input mt-1 flex-shrink-0 task-check reorder-hide" type="checkbox" title="Pažymėti atlikta"
+         {% if task.done %}checked{% endif %}
+         hx-post="{% url 'todo:task_toggle' task.pk %}" hx-include="#board-state" hx-target="#board">
+
+  <div class="flex-grow-1 min-w-0">
+    <div class="{% if task.done %}text-decoration-line-through text-body-secondary{% endif %}">
+      {% if task.priority == 3 and not task.done %}<span class="text-danger fw-bold" title="Aukštas prioritetas">!</span>{% endif %}
+      {{ task.title }}
+    </div>
+    <div class="small d-flex flex-wrap gap-2 mt-1">
+      {% if task.project and not current_project %}
+        <span class="badge text-bg-{{ task.project.color }} bg-opacity-75">{{ task.project.name }}</span>
+      {% endif %}
+      {% if task.due_date %}
+        {% with s=task.due_state %}
+        <span class="{% if task.done %}text-body-secondary{% elif s == 'overdue' %}text-danger fw-semibold{% elif s == 'today' %}text-warning-emphasis fw-semibold{% else %}text-body-secondary{% endif %}">
+          {% icon "calendar" %} {% if s == 'today' %}Šiandien{% elif s == 'tomorrow' %}Rytoj{% else %}{{ task.due_date|date:"Y-m-d, D" }}{% endif %}
+        </span>
+        {% endwith %}
+      {% endif %}
+      {% if task.priority == 1 %}<span class="text-body-secondary">{% icon "down" %} žemas prioritetas</span>{% endif %}
+      {% if task.done and task.done_at %}<span class="text-body-secondary">{% icon "done" %} {{ task.done_at|date:"Y-m-d H:i" }}</span>{% endif %}
+    </div>
+    {% if task.notes %}<div class="small text-body-secondary mt-1">{{ task.notes|linebreaksbr }}</div>{% endif %}
+  </div>
+
+  <div class="reorder-controls gap-1 flex-shrink-0">
+    <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-move="up" title="Aukštyn">{% icon "up" %}</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-move="down" title="Žemyn">{% icon "down" %}</button>
+  </div>
+
+  <div class="task-actions d-flex gap-1 flex-shrink-0 reorder-hide">
+    <button class="btn btn-sm btn-outline-secondary btn-icon" title="Redaguoti"
+            hx-get="{% url 'todo:task_edit' task.pk %}" hx-include="#board-state"
+            hx-target="closest li" hx-swap="outerHTML">{% icon "edit" %}</button>
+    <button class="btn btn-sm btn-outline-danger btn-icon" title="Trinti"
+            hx-post="{% url 'todo:task_delete' task.pk %}" hx-include="#board-state" hx-target="#board"
+            hx-confirm="Ištrinti užduotį „{{ task.title }}“?">{% icon "trash" %}</button>
+  </div>
+</li>

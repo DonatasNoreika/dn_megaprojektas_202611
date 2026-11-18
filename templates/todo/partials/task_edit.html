@@ -1,0 +1,25 @@
+<li class="list-group-item bg-body-tertiary" id="task-{{ task.pk }}">
+  <form hx-post="{% url 'todo:task_edit' task.pk %}" hx-target="#board">
+    {% csrf_token %}
+    <input type="hidden" name="view" value="{{ view }}">
+    <input type="hidden" name="project" value="{{ project_param }}">
+    <div class="row g-2">
+      <div class="col-12">
+        {{ form.title }}
+        {% for e in form.title.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-5"><label class="form-label small mb-1">Projektas</label>{{ form.project }}</div>
+      <div class="col-md-4">
+        <label class="form-label small mb-1">Terminas</label>{{ form.due_date }}
+        {% for e in form.due_date.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-3"><label class="form-label small mb-1">Prioritetas</label>{{ form.priority }}</div>
+      <div class="col-12"><label class="form-label small mb-1">Pastabos</label>{{ form.notes }}</div>
+      <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm">Išsaugoti</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm"
+                hx-get="{% url 'todo:index' %}" hx-include="#board-state" hx-target="#board">Atšaukti</button>
+      </div>
+    </div>
+  </form>
+</li>

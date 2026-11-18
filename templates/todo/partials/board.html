@@ -1,0 +1,74 @@
+<div id="board-state" class="d-none">
+  <input type="hidden" name="view" value="{{ view }}">
+  <input type="hidden" name="project" value="{{ project_param }}">
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">
+    {% if current_project %}<span class="badge rounded-circle text-bg-{{ current_project.color }} p-2 me-1">&nbsp;</span>{% endif %}
+    {{ board_title }}
+  </h1>
+  <div class="d-flex gap-2">
+  {% if view != 'done' and groups %}
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-sortable-toggle="#board">
+      <span class="when-normal">{% icon "reorder" %} Keisti eiliškumą</span>
+      <span class="when-reorder">{% icon "check" %} Baigti</span>
+    </button>
+  {% endif %}
+  {% if current_project %}
+    <button class="btn btn-outline-danger btn-sm reorder-hide"
+            hx-post="{% url 'todo:project_delete' current_project.pk %}"
+            hx-include="#board-state" hx-target="#board"
+            hx-confirm="Ištrinti projektą „{{ current_project.name }}“? Jo užduotys liks be projekto.">
+      Trinti projektą
+    </button>
+  {% endif %}
+  </div>
+</div>
+
+<div class="alert alert-secondary py-2 small reorder-hint">
+  Tempkite užduotis pele (arba naudokite {% icon "up" %} {% icon "down" %}) – tvarka keičiama grupės viduje ir išsaugoma automatiškai.
+  Baigę spauskite „Baigti“ arba Esc.
+</div>
+
+{% if view != 'done' %}
+<form method="post" action="{% url 'todo:task_create' %}" hx-post="{% url 'todo:task_create' %}" hx-target="#board"
+      class="card card-body shadow-sm mb-4 task-add reorder-hide">
+  {% csrf_token %}
+  <input type="hidden" name="view" value="{{ view }}">
+  <input type="hidden" name="project" value="{{ project_param }}">
+  <div class="row g-2 align-items-start">
+    <div class="col-md-5">
+      {{ form.title }}
+      {% for e in form.title.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-3">{{ form.project }}</div>
+    <div class="col-md-2">
+      {{ form.due_date }}
+      {% for e in form.due_date.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      {{ form.priority }}
+      <button type="submit" class="btn btn-primary btn-icon" title="Pridėti">{% icon "plus" %}</button>
+    </div>
+  </div>
+</form>
+{% endif %}
+
+{% for group in groups %}
+  <h2 class="h6 d-flex align-items-center gap-2 mt-3 mb-2">
+    <span class="badge text-bg-{{ group.css }}">{{ group.title }}</span>
+    <span class="text-body-secondary small">{{ group.tasks|length }}</span>
+  </h2>
+  <ul class="list-group shadow-sm mb-3 task-list sortable-list"
+      {% if view != 'done' %}hx-post="{% url 'todo:task_reorder' %}" hx-trigger="end" hx-swap="none" hx-include="this"{% endif %}>
+    {% for task in group.tasks %}
+      {% include "todo/partials/task_item.html" %}
+    {% endfor %}
+  </ul>
+{% empty %}
+  <div class="text-center text-body-secondary py-5">
+    <div class="fs-1 empty-icon">{% icon "party" %}</div>
+    {% if view == 'done' %}Atliktų užduočių dar nėra.{% else %}Užduočių nėra.{% endif %}
+  </div>
+{% endfor %}

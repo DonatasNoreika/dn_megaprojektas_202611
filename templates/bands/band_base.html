@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ band.name }} – Muzikos grupės{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3 d-print-none">
+  <div class="dropdown">
+    <button class="btn btn-link text-decoration-none text-body p-0 dropdown-toggle h3 mb-0 fw-semibold" data-bs-toggle="dropdown">
+      {% icon "guitar" %} {{ band.name }}
+    </button>
+    <ul class="dropdown-menu">
+      {% for b in all_bands %}
+        <li><a class="dropdown-item {% if b.pk == band.pk %}active{% endif %}" href="{% url 'bands:setlist_list' b.pk %}">{{ b.name }}</a></li>
+      {% endfor %}
+      <li><hr class="dropdown-divider"></li>
+      <li><a class="dropdown-item" href="{% url 'bands:index' %}">Visos grupės / nauja grupė</a></li>
+    </ul>
+  </div>
+  <div class="ms-auto d-flex gap-2">
+    <a href="{% url 'bands:band_edit' band.pk %}" class="btn btn-sm btn-outline-secondary">{% icon "edit" %} Grupė</a>
+    <button class="btn btn-sm btn-outline-danger btn-icon" hx-post="{% url 'bands:band_delete' band.pk %}"
+            hx-confirm="Ištrinti grupę „{{ band.name }}“ su VISOMIS dainomis, albumais ir setlistais?">{% icon "trash" %}</button>
+  </div>
+</div>
+
+<ul class="nav nav-tabs mb-4 d-print-none">
+  <li class="nav-item"><a class="nav-link {% if tab == 'setlists' %}active{% endif %}" href="{% url 'bands:setlist_list' band.pk %}">{% icon "setlist" %} Setlistai</a></li>
+  <li class="nav-item"><a class="nav-link {% if tab == 'songs' %}active{% endif %}" href="{% url 'bands:song_list' band.pk %}">{% icon "note" %} Dainos</a></li>
+  <li class="nav-item"><a class="nav-link {% if tab == 'albums' %}active{% endif %}" href="{% url 'bands:album_list' band.pk %}">{% icon "disc" %} Albumai</a></li>
+</ul>
+
+{% block band_content %}{% endblock %}
+
+{# Teksto langas #}
+<div class="modal fade" id="lyricsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content" id="lyrics-content"></div>
+  </div>
+</div>
+
+{# Grotuvas #}
+<div id="player-bar" class="player-bar d-none d-print-none">
+  <div class="container d-flex align-items-center gap-3">
+    <span class="fw-semibold text-truncate" id="player-title" style="max-width: 30%"></span>
+    <audio id="player" controls class="flex-grow-1"></audio>
+    <button type="button" class="btn-close" data-player-close title="Uždaryti"></button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/sortable.js' %}"></script>
+<script src="{% static 'js/bands.js' %}"></script>
+{% endblock %}

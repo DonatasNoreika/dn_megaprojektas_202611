@@ -1,0 +1,72 @@
+{% load bands_tags %}
+<div class="alert alert-secondary py-2 small reorder-hint d-print-none">
+  Tempkite dainas pele (arba {% icon "up" %} {% icon "down" %}) – tvarka išsaugoma automatiškai. Baigę spauskite „Baigti“ arba Esc.
+</div>
+
+<div class="card card-body shadow-sm mb-3 reorder-hide d-print-none">
+  {% if available_songs %}
+    <form class="d-flex flex-wrap gap-2" method="post"
+          action="{% url 'bands:album_add_song' band.pk album.pk %}"
+          hx-post="{% url 'bands:album_add_song' band.pk album.pk %}" hx-target="#album-tracks">
+      {% csrf_token %}
+      <select name="song" class="form-select flex-grow-1" style="max-width: 420px" required>
+        {% for s in available_songs %}
+          <option value="{{ s.pk }}">{{ s.starter_icon }} {{ s.title }}{% if s.duration %} ({{ s.duration|mmss }}){% endif %}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">{% icon "plus" %} Pridėti į albumą</button>
+      <a href="{% url 'bands:song_create' band.pk %}?album={{ album.pk }}" class="btn btn-outline-secondary ms-auto">Nauja daina…</a>
+    </form>
+  {% else %}
+    <div class="d-flex align-items-center gap-2 small text-body-secondary">
+      {% if tracks %}Visos grupės dainos jau albume.{% else %}Grupė dar neturi dainų.{% endif %}
+      <a href="{% url 'bands:song_create' band.pk %}?album={{ album.pk }}" class="btn btn-sm btn-outline-primary ms-auto">{% icon "plus" %} Nauja daina</a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="d-flex justify-content-between small text-body-secondary mb-2">
+  <span>{{ tracks|length }} dain.</span>
+  <span>
+    {% if total_seconds %}{% icon "clock" %} Albumo trukmė: <strong>{{ total_seconds|mmss }}</strong>{% endif %}
+    {% if missing_durations %}<span class="d-print-none"> (be trukmės: {{ missing_durations }})</span>{% endif %}
+  </span>
+</div>
+
+{% if tracks %}
+<ol class="list-group list-group-numbered shadow-sm setlist sortable-list"
+    hx-post="{% url 'bands:album_reorder' band.pk album.pk %}" hx-trigger="end" hx-swap="none" hx-include="this">
+  {% for t in tracks %}
+    {% with song=t.song %}
+    <li class="list-group-item d-flex align-items-center gap-2 sortable-item" id="track-{{ t.pk }}">
+      <input type="hidden" name="order" value="{{ t.pk }}">
+      <span class="drag-handle text-body-secondary d-print-none" title="Tempkite">{% icon "grip" %}</span>
+      {% include "bands/partials/starter_badge.html" %}
+      <div class="flex-grow-1 min-w-0 text-truncate">
+        <a href="{% url 'bands:song_detail' band.pk song.pk %}" class="text-body text-decoration-none fw-semibold setlist-title">{{ song.title }}</a>
+      </div>
+      <span class="text-body-secondary small text-nowrap">{{ song.duration|mmss }}</span>
+      <div class="d-flex gap-1 reorder-hide d-print-none">
+        {% if song.audio %}
+          <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" title="Groti"
+                  data-play="{{ song.audio.url }}" data-title="{{ song.title }}">{% icon "play" %}</button>
+        {% endif %}
+        {% if song.lyrics %}
+          <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" title="Tekstas"
+                  hx-get="{% url 'bands:song_lyrics' band.pk song.pk %}" hx-target="#lyrics-content"
+                  data-bs-toggle="modal" data-bs-target="#lyricsModal">{% icon "lyrics" %}</button>
+        {% endif %}
+        <button type="button" class="btn btn-sm btn-outline-danger btn-icon" title="Išimti iš albumo"
+                hx-post="{% url 'bands:album_remove_song' band.pk album.pk t.pk %}" hx-target="#album-tracks">{% icon "x" %}</button>
+      </div>
+      <div class="reorder-controls gap-1 d-print-none">
+        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-move="up">{% icon "up" %}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-move="down">{% icon "down" %}</button>
+      </div>
+    </li>
+    {% endwith %}
+  {% endfor %}
+</ol>
+{% else %}
+  <div class="text-center text-body-secondary py-5">Albume dar nėra dainų – pridėkite jas iš sąrašo viršuje.</div>
+{% endif %}

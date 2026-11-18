@@ -1,0 +1,391 @@
+/* ==========================================================================
+   „Moderni“ tema (Aurora) – tas pats Bootstrap 5.3, perrašyti CSS kintamieji
+   ir komponentai. Įsijungia per <html data-ui="modern">, veikia su
+   data-bs-theme light / dark. Ikonos – Bootstrap Icons + savos SVG
+   (core/templatetags/icons.py).
+   ========================================================================== */
+
+/* ---------- Spalvos: šviesus režimas ---------- */
+[data-ui="modern"] {
+  --app-a1: #6366f1;              /* indigo */
+  --app-a2: #a855f7;              /* violetinė */
+  --app-a3: #ec4899;              /* rožinė */
+  --app-accent: var(--app-a1);
+  --app-accent-rgb: 99, 102, 241;
+  --app-accent-hover: #4f46e5;
+  --app-gradient: linear-gradient(135deg, var(--app-a1) 0%, var(--app-a2) 55%, var(--app-a3) 100%);
+
+  --app-surface: rgba(255, 255, 255, .72);
+  --app-surface-strong: rgba(255, 255, 255, .9);
+  --app-surface-border: rgba(255, 255, 255, .7);
+  --app-glass-blur: blur(18px) saturate(170%);
+  --app-shadow: 0 1px 1px rgba(16, 24, 40, .03), 0 8px 24px -8px rgba(40, 30, 90, .14);
+  --app-shadow-lg: 0 24px 60px -16px rgba(40, 30, 90, .30);
+  --app-glow: 0 10px 30px -10px rgba(var(--app-accent-rgb), .65);
+
+  --bs-body-font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
+    "Helvetica Neue", Roboto, Arial, sans-serif;
+  --bs-body-color: #1d1b2e;
+  --bs-body-bg: #ffffff;
+  --bs-body-bg-rgb: 255, 255, 255;
+  --bs-secondary-color: rgba(29, 27, 46, .62);
+  --bs-tertiary-bg: #f3f2fb;
+  --bs-tertiary-bg-rgb: 243, 242, 251;
+  --bs-secondary-bg: #eae8f7;
+  --bs-border-color: rgba(60, 50, 120, .12);
+  --bs-border-color-translucent: rgba(60, 50, 120, .10);
+
+  --bs-primary: var(--app-accent);
+  --bs-primary-rgb: var(--app-accent-rgb);
+  --bs-primary-bg-subtle: #eef0ff;
+  --bs-primary-border-subtle: #c7cbfb;
+  --bs-primary-text-emphasis: #3730a3;
+  --bs-link-color: var(--app-accent);
+  --bs-link-color-rgb: var(--app-accent-rgb);
+  --bs-link-hover-color: var(--app-accent-hover);
+  --bs-link-hover-color-rgb: 79, 70, 229;
+  --bs-focus-ring-color: rgba(var(--app-accent-rgb), .25);
+
+  --bs-border-radius: .85rem;
+  --bs-border-radius-sm: .6rem;
+  --bs-border-radius-lg: 1.15rem;
+  --bs-border-radius-xl: 1.5rem;
+  --bs-border-radius-pill: 50rem;
+}
+
+/* ---------- Spalvos: tamsus režimas ---------- */
+[data-ui="modern"][data-bs-theme="dark"] {
+  --app-a1: #818cf8;
+  --app-a2: #c084fc;
+  --app-a3: #f472b6;
+  --app-accent-rgb: 129, 140, 248;
+  --app-accent-hover: #a5b4fc;
+
+  --app-surface: rgba(24, 24, 40, .62);
+  --app-surface-strong: rgba(28, 28, 46, .92);
+  --app-surface-border: rgba(255, 255, 255, .07);
+  --app-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 10px 30px -10px rgba(0, 0, 0, .7);
+  --app-shadow-lg: 0 30px 70px -20px rgba(0, 0, 0, .9);
+  --app-glow: 0 10px 34px -8px rgba(var(--app-accent-rgb), .55);
+
+  --bs-body-color: #e7e6f5;
+  --bs-body-bg: #17172a;
+  --bs-body-bg-rgb: 23, 23, 42;
+  --bs-secondary-color: rgba(231, 230, 245, .6);
+  --bs-tertiary-bg: #0b0b17;
+  --bs-tertiary-bg-rgb: 11, 11, 23;
+  --bs-secondary-bg: #20203a;
+  --bs-border-color: rgba(255, 255, 255, .09);
+  --bs-border-color-translucent: rgba(255, 255, 255, .07);
+  --bs-primary-bg-subtle: #1e1b4b;
+  --bs-primary-border-subtle: #3730a3;
+  --bs-primary-text-emphasis: #c7d2fe;
+  --bs-link-hover-color-rgb: 165, 180, 252;
+}
+
+/* ---------- Fonas: „aurora“ ---------- */
+[data-ui="modern"] body {
+  background-image:
+    radial-gradient(60vw 45vw at -10% -15%, rgba(99, 102, 241, .22), transparent 60%),
+    radial-gradient(45vw 40vw at 110% -5%, rgba(236, 72, 153, .16), transparent 60%),
+    radial-gradient(50vw 45vw at 60% 120%, rgba(168, 85, 247, .16), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+[data-ui="modern"][data-bs-theme="dark"] body {
+  background-image:
+    radial-gradient(60vw 45vw at -10% -15%, rgba(99, 102, 241, .28), transparent 60%),
+    radial-gradient(45vw 40vw at 110% -5%, rgba(236, 72, 153, .16), transparent 60%),
+    radial-gradient(50vw 45vw at 60% 120%, rgba(168, 85, 247, .20), transparent 60%);
+}
+[data-ui="modern"] ::selection { background: rgba(var(--app-accent-rgb), .25); }
+
+/* ---------- Tipografija ---------- */
+[data-ui="modern"] h1, [data-ui="modern"] .h1,
+[data-ui="modern"] h2, [data-ui="modern"] .h2,
+[data-ui="modern"] h3, [data-ui="modern"] .h3,
+[data-ui="modern"] h4, [data-ui="modern"] .h4 { font-weight: 750; letter-spacing: -.025em; }
+[data-ui="modern"] main h1 {
+  background: linear-gradient(120deg, var(--bs-body-color) 30%, var(--app-a1) 70%, var(--app-a2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+[data-ui="modern"] main h1 .app-svg-icon { color: var(--app-a1); }
+[data-ui="modern"] .text-uppercase.small { letter-spacing: .08em; font-weight: 600; }
+[data-ui="modern"] .bi, [data-ui="modern"] .app-svg-icon { vertical-align: -.125em; }
+[data-ui="modern"] .app-svg-icon { width: 1.05em; height: 1.05em; display: inline-block; }
+
+/* Turinio įsiliejimas */
+@media (prefers-reduced-motion: no-preference) {
+  /* be .player-bar / .modal – jų position: fixed + transform neturi būti paveikti */
+  [data-ui="modern"] main > *:not(.player-bar):not(.modal) { animation: app-rise .45s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes app-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+
+/* ---------- Plaukiojantis stiklinis meniu ---------- */
+[data-ui="modern"] .app-navbar {
+  position: sticky; top: .75rem; z-index: 1030;
+  margin: .75rem auto 0; max-width: calc(1320px + 1.5rem); width: calc(100% - 1.5rem);
+  border-radius: 1.25rem;
+  background: var(--app-surface);
+  backdrop-filter: var(--app-glass-blur); -webkit-backdrop-filter: var(--app-glass-blur);
+  border: 1px solid var(--app-surface-border);
+  box-shadow: var(--app-shadow);
+  padding: .45rem .25rem;
+}
+[data-ui="modern"] .app-navbar .navbar-brand { font-weight: 800; letter-spacing: -.03em; display: inline-flex; align-items: center; gap: .5rem; }
+[data-ui="modern"] .app-navbar .navbar-brand .bi {
+  display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .65rem;
+  background: var(--app-gradient); color: #fff; font-size: 1rem; box-shadow: var(--app-glow);
+}
+[data-ui="modern"] .brand-text { background: var(--app-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-ui="modern"] .app-navbar .nav-link { border-radius: .7rem; padding: .45rem .8rem !important; font-weight: 500; color: var(--bs-secondary-color); transition: background .15s, color .15s; }
+[data-ui="modern"] .app-navbar .nav-link:hover { background: rgba(var(--app-accent-rgb), .08); color: var(--bs-body-color); }
+[data-ui="modern"] .app-navbar .nav-link.active { color: var(--app-accent); background: rgba(var(--app-accent-rgb), .12); font-weight: 600; }
+[data-ui="modern"] .app-navbar .nav-link .bi, [data-ui="modern"] .app-navbar .nav-link .app-svg-icon { margin-right: .2rem; }
+[data-ui="modern"] .theme-toggle { border-radius: 50rem; }
+
+/* ---------- Stiklinės kortelės ir paviršiai ---------- */
+[data-ui="modern"] .card {
+  --bs-card-bg: var(--app-surface);
+  --bs-card-border-color: var(--app-surface-border);
+  --bs-card-cap-bg: transparent;
+  --bs-card-border-radius: var(--bs-border-radius-lg);
+  --bs-card-inner-border-radius: calc(var(--bs-border-radius-lg) - 1px);
+  backdrop-filter: var(--app-glass-blur); -webkit-backdrop-filter: var(--app-glass-blur);
+}
+[data-ui="modern"] .card-header { font-weight: 650; border-bottom-color: var(--bs-border-color); padding: .9rem 1.25rem; }
+[data-ui="modern"] .shadow-sm { box-shadow: var(--app-shadow) !important; }
+[data-ui="modern"] .shadow { box-shadow: var(--app-shadow-lg) !important; }
+[data-ui="modern"] .item-card, [data-ui="modern"] .band-card { transition: transform .18s ease, box-shadow .18s ease; }
+[data-ui="modern"] .item-card:hover, [data-ui="modern"] .band-card:hover { transform: translateY(-4px); box-shadow: var(--app-shadow-lg) !important; }
+[data-ui="modern"] .item-card .card-img-top { border-radius: calc(var(--bs-border-radius-lg) - 1px) calc(var(--bs-border-radius-lg) - 1px) 0 0; }
+[data-ui="modern"] .item-photo, [data-ui="modern"] .item-photo-empty { border-radius: var(--bs-border-radius-xl) !important; }
+
+/* Ikonų plytelės */
+[data-ui="modern"] .icon-tile {
+  display: inline-grid; place-items: center;
+  width: 3rem; height: 3rem; border-radius: 1rem;
+  font-size: 1.35rem !important; color: #fff;
+  background: var(--app-gradient); box-shadow: var(--app-glow);
+}
+[data-ui="modern"] .icon-tile-sm { width: 2.4rem; height: 2.4rem; border-radius: .8rem; font-size: 1.05rem !important; box-shadow: none; }
+[data-ui="modern"] .icon-tile-lg { width: 4rem; height: 4rem; border-radius: 1.25rem; font-size: 1.8rem !important; }
+[data-ui="modern"] .empty-icon {
+  display: inline-grid; place-items: center; width: 4.5rem; height: 4.5rem; margin-bottom: .75rem;
+  border-radius: 1.5rem; font-size: 2rem !important;
+  color: var(--app-accent); background: rgba(var(--app-accent-rgb), .1);
+  border: 1px dashed rgba(var(--app-accent-rgb), .35);
+}
+
+/* ---------- Mygtukai ---------- */
+[data-ui="modern"] .btn {
+  --bs-btn-font-weight: 550; --bs-btn-border-radius: 50rem; --bs-btn-padding-x: 1rem;
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, color .15s ease;
+}
+[data-ui="modern"] .btn-sm { --bs-btn-padding-x: .7rem; }
+[data-ui="modern"] .btn-lg { --bs-btn-padding-x: 1.5rem; }
+[data-ui="modern"] .btn:active { transform: scale(.97); }
+[data-ui="modern"] .btn-primary {
+  --bs-btn-color: #fff; --bs-btn-hover-color: #fff; --bs-btn-active-color: #fff;
+  --bs-btn-bg: var(--app-accent); --bs-btn-border-color: transparent;
+  --bs-btn-hover-bg: var(--app-accent-hover); --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-bg: var(--app-accent-hover); --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-bg: var(--app-accent); --bs-btn-disabled-border-color: transparent;
+  --bs-btn-focus-shadow-rgb: var(--app-accent-rgb);
+  background-image: var(--app-gradient); background-size: 140% 140%; background-position: 0 50%;
+  box-shadow: var(--app-glow);
+}
+[data-ui="modern"] .btn-primary:hover { background-position: 100% 50%; transform: translateY(-2px); }
+[data-ui="modern"] .btn-success {
+  --bs-btn-bg: #10b981; --bs-btn-border-color: transparent; --bs-btn-hover-bg: #059669; --bs-btn-hover-border-color: transparent;
+  background-image: linear-gradient(135deg, #10b981, #06b6d4); box-shadow: 0 10px 26px -10px rgba(16, 185, 129, .7);
+}
+[data-ui="modern"] .btn-outline-primary {
+  --bs-btn-color: var(--app-accent); --bs-btn-border-color: rgba(var(--app-accent-rgb), .4);
+  --bs-btn-hover-bg: rgba(var(--app-accent-rgb), .1); --bs-btn-hover-color: var(--app-accent); --bs-btn-hover-border-color: var(--app-accent);
+  --bs-btn-active-bg: rgba(var(--app-accent-rgb), .18); --bs-btn-active-color: var(--app-accent); --bs-btn-active-border-color: var(--app-accent);
+}
+[data-ui="modern"] .btn-outline-secondary {
+  --bs-btn-color: var(--bs-body-color); --bs-btn-border-color: var(--bs-border-color);
+  --bs-btn-hover-bg: var(--app-surface-strong); --bs-btn-hover-color: var(--app-accent); --bs-btn-hover-border-color: rgba(var(--app-accent-rgb), .35);
+  --bs-btn-active-bg: var(--app-surface-strong); --bs-btn-active-color: var(--app-accent);
+  background: var(--app-surface); backdrop-filter: blur(8px);
+}
+[data-ui="modern"] .btn-outline-danger {
+  --bs-btn-border-color: rgba(var(--bs-danger-rgb), .3); --bs-btn-hover-bg: rgba(var(--bs-danger-rgb), .1);
+  --bs-btn-hover-color: var(--bs-danger); --bs-btn-hover-border-color: var(--bs-danger);
+  background: var(--app-surface);
+}
+/* mygtukai vien su ikona (klasė .btn-icon) – apvalūs */
+[data-ui="modern"] .btn-icon { display: inline-grid; place-items: center; padding: 0; width: 2.4rem; height: 2.4rem; }
+[data-ui="modern"] .btn-icon.btn-sm { width: 2rem; height: 2rem; }
+
+/* „Atidaryti →“ – rodyklė pasislenka užvedus */
+[data-ui="modern"] .btn-open { display: inline-flex; align-items: center; gap: .4rem; padding-inline: 1rem; }
+[data-ui="modern"] .btn-open-arrow { display: inline-flex; transition: transform .18s ease; }
+[data-ui="modern"] .btn-open:hover .btn-open-arrow { transform: translateX(3px); }
+
+/* Modulių kortelės */
+[data-ui="modern"] .module-card { transition: transform .18s ease, box-shadow .18s ease; }
+[data-ui="modern"] .module-card:hover { transform: translateY(-3px); box-shadow: var(--app-shadow-lg) !important; }
+[data-ui="modern"] .module-card .module-actions { border-color: var(--bs-border-color) !important; }
+[data-ui="modern"] .module-card:not(.module-enabled) .icon-tile { background: var(--bs-secondary-bg); color: var(--bs-secondary-color); box-shadow: none; }
+[data-ui="modern"] .module-enabled {
+  background:
+    linear-gradient(var(--app-surface-strong), var(--app-surface-strong)) padding-box,
+    var(--app-gradient) border-box !important;
+  border: 1.5px solid transparent !important;
+}
+[data-ui="modern"] .badge.text-bg-success { background: rgba(16, 185, 129, .14) !important; color: #059669 !important; }
+[data-ui="modern"][data-bs-theme="dark"] .badge.text-bg-success { color: #34d399 !important; }
+
+/* ---------- Sąrašai: atskiros „plytelės“ ---------- */
+[data-ui="modern"] .list-group {
+  --bs-list-group-bg: var(--app-surface);
+  --bs-list-group-border-color: var(--app-surface-border);
+  --bs-list-group-action-hover-bg: var(--app-surface-strong);
+  --bs-list-group-action-active-bg: var(--app-surface-strong);
+}
+[data-ui="modern"] .list-group:not(.list-group-flush) { gap: .45rem; box-shadow: none !important; border-radius: 0; }
+[data-ui="modern"] .list-group:not(.list-group-flush) > .list-group-item {
+  border-radius: var(--bs-border-radius) !important; border-width: 1px !important;
+  box-shadow: var(--app-shadow);
+  backdrop-filter: var(--app-glass-blur); -webkit-backdrop-filter: var(--app-glass-blur);
+}
+[data-ui="modern"] .list-group-item-action { transition: transform .15s ease, background-color .15s ease; }
+[data-ui="modern"] .list-group-item-action:hover { transform: translateX(3px); }
+[data-ui="modern"] .list-group-item.active {
+  background: var(--app-gradient); color: #fff; border-color: transparent; font-weight: 600;
+  box-shadow: var(--app-glow) !important; z-index: 1;
+}
+[data-ui="modern"] .list-group-item.active .badge { background: rgba(255, 255, 255, .25) !important; color: #fff !important; }
+[data-ui="modern"] .list-group-numbered > .list-group-item::before {
+  display: inline-grid; place-items: center; flex-shrink: 0;
+  width: 1.75rem; height: 1.75rem; margin-right: .35rem; border-radius: .55rem;
+  font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--app-accent); background: rgba(var(--app-accent-rgb), .1);
+}
+[data-ui="modern"] .list-group-numbered > .list-group-item { align-items: center; }
+
+/* ---------- Lentelės ---------- */
+[data-ui="modern"] .table { --bs-table-bg: transparent; --bs-table-hover-bg: rgba(var(--app-accent-rgb), .06); margin-bottom: 0; }
+[data-ui="modern"] .table-responsive.rounded {
+  border: 1px solid var(--app-surface-border); border-radius: var(--bs-border-radius-lg) !important; overflow: hidden;
+  background: var(--app-surface); backdrop-filter: var(--app-glass-blur);
+}
+[data-ui="modern"] .table thead th {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 650;
+  color: var(--bs-secondary-color); border-bottom-color: var(--bs-border-color); padding-block: .85rem;
+}
+[data-ui="modern"] .table td { border-color: var(--bs-border-color); }
+
+/* ---------- Ženkliukai, progresas ---------- */
+[data-ui="modern"] .badge { font-weight: 650; border-radius: 50rem; padding: .38em .7em; }
+[data-ui="modern"] .badge.text-bg-secondary { background: rgba(var(--app-accent-rgb), .12) !important; color: var(--app-accent) !important; }
+[data-ui="modern"] .progress { --bs-progress-bg: rgba(var(--app-accent-rgb), .12); border-radius: 50rem; }
+[data-ui="modern"] .progress-bar { background-image: var(--app-gradient); }
+
+/* ---------- Kortelės (nav-tabs) – segmentų jungiklis ---------- */
+[data-ui="modern"] .nav-tabs {
+  --bs-nav-tabs-border-width: 0;
+  display: inline-flex; flex-wrap: wrap; gap: .25rem;
+  padding: .35rem; border-radius: 1.1rem;
+  background: var(--app-surface); backdrop-filter: var(--app-glass-blur);
+  border: 1px solid var(--app-surface-border); box-shadow: var(--app-shadow);
+}
+[data-ui="modern"] .nav-tabs .nav-link { border: 0; border-radius: .8rem; color: var(--bs-secondary-color); font-weight: 550; padding: .5rem 1rem; }
+[data-ui="modern"] .nav-tabs .nav-link:hover { color: var(--bs-body-color); background: rgba(var(--app-accent-rgb), .07); }
+[data-ui="modern"] .nav-tabs .nav-link.active { color: #fff; background: var(--app-gradient); box-shadow: var(--app-glow); }
+
+/* ---------- Formos ---------- */
+[data-ui="modern"] .form-control, [data-ui="modern"] .form-select {
+  background-color: var(--app-surface-strong); border-color: var(--bs-border-color);
+  padding-block: .55rem; transition: border-color .15s, box-shadow .15s;
+}
+[data-ui="modern"] input[type="search"].form-control { border-radius: 50rem; padding-inline: 1.1rem; }
+[data-ui="modern"] .form-control:focus, [data-ui="modern"] .form-select:focus {
+  border-color: rgba(var(--app-accent-rgb), .55); box-shadow: 0 0 0 .3rem rgba(var(--app-accent-rgb), .15);
+}
+[data-ui="modern"] .form-check-input:checked { background-color: var(--app-accent); border-color: var(--app-accent); }
+[data-ui="modern"] .form-check-input:focus { border-color: rgba(var(--app-accent-rgb), .55); box-shadow: 0 0 0 .3rem rgba(var(--app-accent-rgb), .15); }
+[data-ui="modern"] .form-label { font-weight: 550; font-size: .9rem; }
+[data-ui="modern"] .input-group > .btn { border-radius: 0 var(--bs-border-radius) var(--bs-border-radius) 0; }
+
+/* ---------- Dropdown, modal, alert ---------- */
+[data-ui="modern"] .dropdown-menu {
+  --bs-dropdown-bg: var(--app-surface-strong);
+  --bs-dropdown-border-color: var(--app-surface-border);
+  --bs-dropdown-border-radius: 1.1rem;
+  --bs-dropdown-link-active-bg: rgba(var(--app-accent-rgb), .12);
+  --bs-dropdown-link-active-color: var(--app-accent);
+  --bs-dropdown-link-hover-bg: rgba(var(--app-accent-rgb), .07);
+  padding: .45rem; box-shadow: var(--app-shadow-lg);
+  backdrop-filter: var(--app-glass-blur); -webkit-backdrop-filter: var(--app-glass-blur);
+}
+[data-ui="modern"] .dropdown-item { border-radius: .65rem; padding: .5rem .8rem; font-weight: 500; }
+[data-ui="modern"] .dropdown-item .bi { width: 1.25rem; margin-right: .35rem; color: var(--app-accent); }
+[data-ui="modern"] .dropdown-item.text-danger .bi { color: inherit; }
+[data-ui="modern"] .dropdown-header { text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; font-weight: 650; }
+[data-ui="modern"] .modal-content {
+  background: var(--app-surface-strong); border: 1px solid var(--app-surface-border);
+  border-radius: 1.5rem; box-shadow: var(--app-shadow-lg);
+  backdrop-filter: var(--app-glass-blur); -webkit-backdrop-filter: var(--app-glass-blur);
+}
+[data-ui="modern"] .modal-backdrop { --bs-backdrop-opacity: .35; backdrop-filter: blur(4px); }
+[data-ui="modern"] .alert {
+  border: 1px solid var(--app-surface-border); border-left: 4px solid currentColor;
+  backdrop-filter: var(--app-glass-blur); box-shadow: var(--app-shadow);
+}
+[data-ui="modern"] .breadcrumb { font-size: .875rem; }
+
+/* ---------- Muzikos modulis ---------- */
+[data-ui="modern"] .next-concert {
+  background:
+    linear-gradient(var(--app-surface-strong), var(--app-surface-strong)) padding-box,
+    var(--app-gradient) border-box !important;
+  border: 2px solid transparent !important;
+  box-shadow: var(--app-glow), var(--app-shadow-lg) !important;
+}
+/* Kas pradeda dainą – spalvotos plytelės su baltomis ikonomis */
+[data-ui="modern"] .starter {
+  width: 2.1rem; height: 2.1rem; border-radius: .7rem; color: #fff; font-size: 1rem;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .35);
+}
+[data-ui="modern"] .starter .app-svg-icon { width: 1.2rem; height: 1.2rem; }
+[data-ui="modern"] .starter-none { box-shadow: none; border: 1px dashed var(--bs-border-color); background: transparent; }
+[data-ui="modern"] .starter-drums { background: linear-gradient(135deg, #f97316, #ef4444); }
+[data-ui="modern"] .starter-guitar { background: linear-gradient(135deg, #f59e0b, #eab308); }
+[data-ui="modern"] .starter-bass { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+[data-ui="modern"] .starter-bass .starter-icon { filter: none; }
+[data-ui="modern"] .starter-bass::after { display: none; }
+[data-ui="modern"] .starter-synth { background: linear-gradient(135deg, #8b5cf6, #d946ef); }
+[data-ui="modern"] .starter-vocals { background: linear-gradient(135deg, #10b981, #14b8a6); }
+[data-ui="modern"] .starter-all { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+[data-ui="modern"] .starter-other { background: linear-gradient(135deg, #64748b, #475569); }
+[data-ui="modern"] .lyrics { font-size: 1.15rem; line-height: 1.75; }
+[data-ui="modern"] .player-bar {
+  left: 50%; right: auto; bottom: .9rem; transform: translateX(-50%);
+  width: min(900px, calc(100% - 1.5rem)); border-radius: 1.25rem;
+  background: var(--app-surface-strong); border: 1px solid var(--app-surface-border);
+  backdrop-filter: var(--app-glass-blur); -webkit-backdrop-filter: var(--app-glass-blur);
+  box-shadow: var(--app-shadow-lg);
+}
+[data-ui="modern"] .player-bar #player-title::before { content: "♪ "; color: var(--app-accent); }
+
+/* ---------- Eiliškumo režimas, poraštė, slinkties juosta ---------- */
+[data-ui="modern"] .reorder-mode .sortable-list { outline: 2px dashed rgba(var(--app-accent-rgb), .45); outline-offset: 6px; border-radius: var(--bs-border-radius-lg); }
+[data-ui="modern"] .sortable-item.dragging { opacity: .55; transform: scale(.98); }
+[data-ui="modern"] .drag-handle { color: var(--app-accent) !important; }
+[data-ui="modern"] footer { border-top: 0 !important; opacity: .7; }
+[data-ui="modern"] { scrollbar-color: rgba(var(--app-accent-rgb), .35) transparent; }
+[data-ui="modern"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+[data-ui="modern"] ::-webkit-scrollbar-thumb { background: rgba(var(--app-accent-rgb), .3); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* Spausdinant – be stiklo ir šešėlių */
+@media print {
+  [data-ui="modern"] body { background: #fff !important; }
+  [data-ui="modern"] .card, [data-ui="modern"] .list-group-item { backdrop-filter: none !important; box-shadow: none !important; background: #fff !important; }
+  [data-ui="modern"] main h1 { color: #000; background: none; }
+  [data-ui="modern"] .list-group-numbered > .list-group-item::before { background: none; color: #000; }
+}

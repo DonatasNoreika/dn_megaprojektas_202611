@@ -1,0 +1,14 @@
+{% extends "bands/band_base.html" %}
+{% block band_content %}
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+  <h2 class="h4 mb-0 me-3">Dainos</h2>
+  <input type="search" class="form-control" style="max-width: 320px" name="q" value="{{ q }}"
+         placeholder="🔍 Ieškoti dainos…"
+         hx-get="{% url 'bands:song_list' band.pk %}" hx-trigger="input changed delay:300ms, search"
+         hx-target="#song-table" hx-push-url="true">
+  <a href="{% url 'bands:song_create' band.pk %}" class="btn btn-primary ms-auto">{% icon "plus" %} Nauja daina</a>
+</div>
+<div id="song-table">
+  {% include "bands/partials/song_table.html" %}
+</div>
+{% endblock %}

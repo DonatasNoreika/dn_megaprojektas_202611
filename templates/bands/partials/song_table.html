@@ -1,0 +1,44 @@
+{% load bands_tags %}
+{% if songs %}
+<div class="table-responsive shadow-sm rounded">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th style="width: 3rem" title="Kas pradeda">{% icon "play" %}</th>
+        <th>Pavadinimas</th>
+        <th class="text-end">Trukmė</th>
+        <th class="text-center">Garsas</th>
+        <th class="text-center">Tekstas</th>
+        <th class="text-end">Setlistuose</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for song in songs %}
+        <tr>
+          <td>{% include "bands/partials/starter_badge.html" %}</td>
+          <td><a href="{% url 'bands:song_detail' band.pk song.pk %}" class="fw-semibold text-decoration-none">{{ song.title }}</a></td>
+          <td class="text-end text-body-secondary">{{ song.duration|mmss|default:"—" }}</td>
+          <td class="text-center">
+            {% if song.audio %}
+              <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-play="{{ song.audio.url }}" data-title="{{ song.title }}">{% icon "play" %}</button>
+            {% else %}<span class="text-body-tertiary">—</span>{% endif %}
+          </td>
+          <td class="text-center">
+            {% if song.lyrics %}
+              <button type="button" class="btn btn-sm btn-outline-secondary btn-icon"
+                      hx-get="{% url 'bands:song_lyrics' band.pk song.pk %}" hx-target="#lyrics-content"
+                      data-bs-toggle="modal" data-bs-target="#lyricsModal">{% icon "lyrics" %}</button>
+            {% else %}<span class="text-body-tertiary">—</span>{% endif %}
+          </td>
+          <td class="text-end text-body-secondary">{{ song.setlist_count }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="text-center text-body-secondary py-5">
+    <div class="fs-1 empty-icon">{% icon "note" %}</div>
+    {% if q %}Pagal „{{ q }}“ nieko nerasta.{% else %}Dainų dar nėra.{% endif %}
+  </div>
+{% endif %}

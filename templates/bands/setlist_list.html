@@ -1,0 +1,44 @@
+{% extends "bands/band_base.html" %}
+{% load bands_tags %}
+{% block band_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0">Setlistai</h2>
+  <a href="{% url 'bands:setlist_create' band.pk %}" class="btn btn-primary">{% icon "plus" %} Naujas setlistas</a>
+</div>
+
+{% if next_concert %}
+  <div class="card border-primary shadow-sm mb-4 next-concert">
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+      <div class="display-6 icon-tile icon-tile-lg">{% icon "mic" %}</div>
+      <div class="flex-grow-1">
+        <div class="small text-uppercase text-primary fw-semibold">
+          Artimiausias koncertas ·
+          {% with d=next_concert.days_until %}
+            {% if d == 0 %}ŠIANDIEN!{% elif d == 1 %}rytoj{% else %}po {{ d }} d.{% endif %}
+          {% endwith %}
+        </div>
+        <h3 class="h4 mb-1">{{ next_concert.name }}</h3>
+        <div class="text-body-secondary">
+          {% icon "calendar" %} {{ next_concert.date|date:"Y-m-d, l" }}{% if next_concert.venue %} · {% icon "pin" %} {{ next_concert.venue }}{% endif %}
+          · {{ next_concert.song_count }} dain.{% if next_concert.total %} · {% icon "clock" %} {{ next_concert.total|mmss }}{% endif %}
+        </div>
+      </div>
+      <a href="{% url 'bands:setlist_detail' band.pk next_concert.pk %}" class="btn btn-primary btn-lg">Atidaryti {% icon "arrow-right" %}</a>
+    </div>
+  </div>
+{% endif %}
+
+{% for icon_name, title, items in groups %}
+  <h3 class="h6 text-uppercase text-body-secondary small mt-4 mb-2">{% icon icon_name %} {{ title }}</h3>
+  <div class="list-group shadow-sm">
+    {% for s in items %}{% include "bands/partials/setlist_row.html" %}{% endfor %}
+  </div>
+{% empty %}
+  {% if not next_concert %}
+    <div class="text-center text-body-secondary py-5">
+      <div class="fs-1 empty-icon">{% icon "setlist" %}</div>
+      Setlistų dar nėra. Sukurkite pirmą artimiausiam koncertui.
+    </div>
+  {% endif %}
+{% endfor %}
+{% endblock %}

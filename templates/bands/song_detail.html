@@ -1,0 +1,51 @@
+{% extends "bands/band_base.html" %}
+{% load bands_tags %}
+{% block title %}{{ song.title }} – {{ band.name }}{% endblock %}
+{% block band_content %}
+<div class="small text-body-secondary mb-1"><a href="{% url 'bands:song_list' band.pk %}">Dainos</a> › {{ song.title }}</div>
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+  {% include "bands/partials/starter_badge.html" %}
+  <h2 class="h3 mb-0 flex-grow-1">{{ song.title }}</h2>
+  <a href="{% url 'bands:song_edit' band.pk song.pk %}" class="btn btn-primary">{% icon "edit" %} Redaguoti</a>
+  <button class="btn btn-outline-danger btn-icon" hx-post="{% url 'bands:song_delete' band.pk song.pk %}"
+          hx-confirm="Ištrinti dainą „{{ song.title }}“? Ji bus išimta ir iš visų setlistų.">{% icon "trash" %}</button>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header fw-semibold">{% icon "lyrics" %} Tekstas</div>
+      <div class="card-body">
+        {% if song.lyrics %}<div class="lyrics">{{ song.lyrics }}</div>{% else %}<span class="text-body-secondary">Teksto nėra.</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <dl class="row">
+      <dt class="col-5">Trukmė</dt><dd class="col-7">{{ song.duration|mmss|default:"—" }}</dd>
+      <dt class="col-5">Pradeda</dt><dd class="col-7">{{ song.get_starts_with_display|default:"—" }}</dd>
+    </dl>
+    {% if song.audio %}
+      <audio controls preload="metadata" src="{{ song.audio.url }}" class="w-100 mb-3"></audio>
+    {% endif %}
+    {% if albums %}
+      <h3 class="h6 mt-3">Albumuose</h3>
+      <div class="list-group mb-3">
+        {% for a in albums %}
+          <a href="{% url 'bands:album_detail' band.pk a.pk %}" class="list-group-item list-group-item-action">{% icon "disc" %} {{ a }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <h3 class="h6 mt-3">Setlistuose</h3>
+    <div class="list-group">
+      {% for s in setlists %}
+        <a href="{% url 'bands:setlist_detail' band.pk s.pk %}" class="list-group-item list-group-item-action">
+          {% icon s.kind_icon_name %} {{ s.name }}{% if s.date %} <span class="small text-body-secondary">· {{ s.date|date:"Y-m-d" }}</span>{% endif %}
+        </a>
+      {% empty %}
+        <div class="list-group-item small text-body-secondary">Kol kas jokiame.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

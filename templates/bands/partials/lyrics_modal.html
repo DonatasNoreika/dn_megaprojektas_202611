@@ -1,0 +1,10 @@
+<div class="modal-header">
+  <h5 class="modal-title">{% include "bands/partials/starter_badge.html" %} {{ song.title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+  {% if song.lyrics %}<div class="lyrics">{{ song.lyrics }}</div>{% else %}<p class="text-body-secondary">Teksto nėra.</p>{% endif %}
+</div>
+<div class="modal-footer">
+  <a href="{% url 'bands:song_detail' band.pk song.pk %}" class="btn btn-outline-secondary btn-sm">Atidaryti dainą</a>
+</div>

@@ -1,0 +1,20 @@
+{% extends "bands/band_base.html" %}
+{% block band_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h4 mb-4">{{ form_title }}</h2>
+        <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Išsaugoti</button>
+            <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Atšaukti</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

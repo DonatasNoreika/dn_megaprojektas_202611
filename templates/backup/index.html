@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load humanize_size %}
+{% block title %}💾 Duomenų eksportas ir importas{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">{% icon "database" %} Duomenų eksportas ir importas</h1>
+<p class="text-body-secondary mb-4">Daiktų inventorizacijos ir muzikos grupių duomenys.</p>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-semibold">{% icon "download" %} Eksportas</div>
+      <div class="card-body">
+        <h2 class="h6">1. Duomenų bazė</h2>
+        <p class="small mb-2">
+          Visi jūsų duomenys vienoje paprastoje <strong>SQLite</strong> duomenų bazėje:
+          {{ summary.locations }} vietos, {{ summary.items }} daiktai, {{ summary.bands }} grupės,
+          {{ summary.songs }} dainos, {{ summary.albums }} albumai, {{ summary.setlists }} setlistai.
+        </p>
+        <div class="alert alert-info small py-2">
+          Šį failą galima atsidaryti su programa <strong>DB Browser for SQLite</strong> –
+          <a href="{{ db_browser_url }}" target="_blank" rel="noopener">atsisiųsti DB Browser for SQLite</a>.
+          Patogiausia pradėti nuo peržiūrų <code>items_overview</code>, <code>setlists_overview</code>
+          ir <code>albums_overview</code>.
+        </div>
+        <form method="post" action="{% url 'backup:export_db' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">{% icon "download" %} Atsisiųsti duomenų bazę (.sqlite)</button>
+        </form>
+
+        <hr class="my-4">
+
+        <h2 class="h6">2. Failai</h2>
+        <p class="small mb-2">
+          Nuotraukos ir garso failai atskirame ZIP archyve:
+          <strong>{{ summary.file_count }}</strong> failai, {{ summary.file_bytes|filesize_lt }}.
+          Failų keliai archyve sutampa su duomenų bazės stulpeliais <code>photo_file</code>,
+          <code>thumbnail_file</code>, <code>audio_file</code>.
+        </p>
+        {% if summary.file_count %}
+          <form method="post" action="{% url 'backup:export_files' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-primary">{% icon "download" %} Atsisiųsti visus failus (.zip)</button>
+          </form>
+          <div class="form-text">Dideliems garso failams archyvo paruošimas gali užtrukti.</div>
+        {% else %}
+          <span class="small text-body-secondary">Failų nėra.</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-semibold">{% icon "upload" %} Importas</div>
+      <div class="card-body">
+        <p class="small">
+          Importuoti galima iš anksčiau eksportuoto <code>.sqlite</code> failo (taip pat ir pataisyto
+          DB Browser for SQLite programa). Kartu galite pridėti failų ZIP archyvą.
+        </p>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.db_file.id_for_label }}">{{ form.db_file.label }}</label>
+            {{ form.db_file }}
+            {% for e in form.db_file.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.files_zip.id_for_label }}">{{ form.files_zip.label }}</label>
+            {{ form.files_zip }}
+            <div class="form-text">{{ form.files_zip.help_text }}</div>
+            {% for e in form.files_zip.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <div class="form-label">{{ form.mode.label }}</div>
+            {% for radio in form.mode %}
+              <div class="form-check">
+                {{ radio.tag }}
+                <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="form-check mb-3">
+            {{ form.confirm_replace }}
+            <label class="form-check-label text-danger" for="{{ form.confirm_replace.id_for_label }}">{{ form.confirm_replace.label }}</label>
+            {% for e in form.confirm_replace.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="small text-body-secondary mb-3">
+            Pridedant: vietos tais pačiais pavadinimais sujungiamos, o jau esama grupė importuojama nauju
+            pavadinimu (pvz. „Grupė (2)“).
+          </div>
+          <button type="submit" class="btn btn-success" onclick="this.disabled=true; this.form.submit(); this.textContent='Importuojama…';">{% icon "upload" %} Importuoti</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
