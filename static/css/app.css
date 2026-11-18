@@ -22,3 +22,11 @@ details > summary { cursor: pointer; list-style: none; }
 #board.reorder-mode .task-item { cursor: grab; user-select: none; }
 #board.reorder-mode .task-list { outline: 2px dashed var(--bs-border-color); outline-offset: 3px; }
 .task-item.dragging { opacity: .4; background: var(--bs-tertiary-bg); }
+
+/* Inventorius */
+.item-thumb { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+.item-card { transition: transform .1s ease-in-out; }
+.item-card:hover { transform: translateY(-2px); }
+.item-photo { max-height: 70vh; width: 100%; object-fit: contain; background: var(--bs-tertiary-bg); }
+.item-photo-empty { aspect-ratio: 4 / 3; }
+.photo-current { max-height: 240px; }

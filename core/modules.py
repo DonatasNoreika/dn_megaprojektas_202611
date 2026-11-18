@@ -21,7 +21,7 @@ MODULES = [
     Module(
         key="inventory",
         name="Daiktų inventorizacija",
-        description="Daiktų sąrašas, kiekiai, vietos ir kategorijos.",
+        description="Daiktai, vietos, daiktai daiktuose ir nuotraukos.",
         icon="📦",
         url_name="inventory:index",
     ),
