@@ -61,3 +61,6 @@ body.has-player { padding-bottom: 5rem; }
   .setlist .setlist-title { font-weight: 700; }
   .setlist, .card { box-shadow: none !important; }
 }
+
+/* Modulio kortelė */
+.btn-open { white-space: nowrap; }

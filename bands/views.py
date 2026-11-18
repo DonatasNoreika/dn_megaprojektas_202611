@@ -128,10 +128,10 @@ def setlist_list(request, band_id):
     other = [s for s in setlists if s.pk not in taken]
 
     groups = [
-        ("🎤 Artimiausi koncertai", upcoming[1:]),
-        ("💿 Albumai", albums),
-        ("📋 Kiti", other),
-        ("🕘 Praėję koncertai", past),
+        ("mic", "Artimiausi koncertai", upcoming[1:]),
+        ("disc", "Albumai", albums),
+        ("setlist", "Kiti", other),
+        ("history", "Praėję koncertai", past),
     ]
     return render(
         request,
@@ -141,7 +141,7 @@ def setlist_list(request, band_id):
             band,
             "setlists",
             next_concert=upcoming[0] if upcoming else None,
-            groups=[(t, items) for t, items in groups if items],
+            groups=[(i, t, items) for i, t, items in groups if items],
         ),
     )
 

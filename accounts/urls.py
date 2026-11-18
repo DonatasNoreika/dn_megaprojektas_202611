@@ -8,4 +8,5 @@ urlpatterns = [
     path("atsijungti/", LogoutView.as_view(), name="logout"),
     path("registracija/", views.register, name="register"),
     path("tema/", views.toggle_theme, name="toggle_theme"),
+    path("isvaizda/", views.set_ui_style, name="set_ui_style"),
 ]

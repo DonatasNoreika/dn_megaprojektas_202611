@@ -1,29 +1,31 @@
 {% with m=item.module %}
-<div class="card h-100 shadow-sm {% if item.enabled %}border-success{% endif %}" id="module-{{ m.key }}">
+<div class="card h-100 shadow-sm module-card{% if item.enabled %} border-success module-enabled{% endif %}" id="module-{{ m.key }}">
   <div class="card-body d-flex flex-column">
     <div class="d-flex justify-content-between align-items-start">
-      <div class="fs-2">{{ m.icon }}</div>
+      <div class="fs-2 icon-tile">{% icon m.key %}</div>
       {% if item.enabled %}
         <span class="badge text-bg-success">Įjungtas</span>
       {% else %}
         <span class="badge text-bg-secondary">Išjungtas</span>
       {% endif %}
     </div>
-    <h2 class="h5 mt-2">{{ m.name }}</h2>
-    <p class="text-body-secondary flex-grow-1">{{ m.description }}</p>
-    <div class="d-flex gap-2">
+    <h2 class="h5 mt-3 mb-1">{{ m.name }}</h2>
+    <p class="text-body-secondary flex-grow-1 mb-3">{{ m.description }}</p>
+    <div class="d-flex align-items-center gap-2 pt-3 border-top module-actions">
       <form method="post" action="{% url 'toggle_module' m.key %}"
             hx-post="{% url 'toggle_module' m.key %}"
             hx-target="#module-{{ m.key }}" hx-swap="outerHTML">
         {% csrf_token %}
         {% if item.enabled %}
-          <button type="submit" class="btn btn-outline-danger btn-sm">Išjungti</button>
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Išjungti</button>
         {% else %}
           <button type="submit" class="btn btn-success btn-sm">Įjungti</button>
         {% endif %}
       </form>
       {% if item.enabled %}
-        <a href="{% url m.url_name %}" class="btn btn-primary btn-sm">Atidaryti →</a>
+        <a href="{% url m.url_name %}" class="btn btn-primary btn-sm ms-auto btn-open">
+          Atidaryti <span class="btn-open-arrow">{% icon "arrow-right" %}</span>
+        </a>
       {% endif %}
     </div>
   </div>

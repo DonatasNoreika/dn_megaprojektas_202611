@@ -49,6 +49,7 @@ TEMPLATES = [
                 "core.context_processors.modules",
                 "accounts.context_processors.theme",
             ],
+            "builtins": ["core.templatetags.icons"],
         },
     },
 ]

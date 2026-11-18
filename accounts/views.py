@@ -52,3 +52,21 @@ def toggle_theme(request):
     if next_url and url_has_allowed_host_and_scheme(next_url, {request.get_host()}):
         return redirect(next_url)
     return redirect("home")
+
+
+def _back(request):
+    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER")
+    if next_url and url_has_allowed_host_and_scheme(next_url, {request.get_host()}):
+        return redirect(next_url)
+    return redirect("home")
+
+
+@login_required
+@require_POST
+def set_ui_style(request):
+    style = request.POST.get("style")
+    if style in dict(Profile.STYLES):
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        profile.ui_style = style
+        profile.save(update_fields=["ui_style"])
+    return _back(request)

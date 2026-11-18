@@ -166,6 +166,11 @@ class Setlist(models.Model):
         return {"concert": "🎤", "album": "💿"}.get(self.kind, "📋")
 
     @property
+    def kind_icon_name(self):
+        """Ikonos vardas {% icon %} žymei."""
+        return {"concert": "mic", "album": "disc"}.get(self.kind, "setlist")
+
+    @property
     def days_until(self):
         if self.date:
             return (self.date - timezone.localdate()).days

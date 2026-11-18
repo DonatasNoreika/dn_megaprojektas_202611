@@ -12,7 +12,7 @@
              hx-get="{% url 'inventory:index' %}" hx-trigger="input changed delay:300ms, search"
              hx-target="#items" hx-include="#filter-location" hx-push-url="true">
       <a href="{% url 'inventory:item_create' %}{% if current_location %}?location={{ current_location.pk }}{% endif %}"
-         class="btn btn-primary ms-auto">＋ Naujas daiktas</a>
+         class="btn btn-primary ms-auto">{% icon "plus" %} Naujas daiktas</a>
     </div>
     <div id="items">
       {% include "inventory/partials/grid.html" %}

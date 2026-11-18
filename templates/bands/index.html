@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}🎸 Muzikos grupės{% endblock %}
 {% block content %}
-<h1 class="h3 mb-4">🎸 Muzikos grupės</h1>
+<h1 class="h3 mb-4">{% icon "guitar" %} Muzikos grupės</h1>
 <div class="row g-4">
   <div class="col-lg-8">
     {% if bands %}
@@ -15,7 +15,7 @@
                   <h3 class="h5 mb-1">{{ b.name }}</h3>
                 </a>
                 {% if b.description %}<p class="small text-body-secondary mb-2">{{ b.description|truncatechars:120 }}</p>{% endif %}
-                <div class="small text-body-secondary">🎵 {{ b.song_count }} dainos · 📋 {{ b.setlist_count }} setlistai</div>
+                <div class="small text-body-secondary">{% icon "note" %} {{ b.song_count }} dainos · {% icon "setlist" %} {{ b.setlist_count }} setlistai</div>
               </div>
             </div>
           </div>
@@ -23,14 +23,14 @@
       </div>
     {% else %}
       <div class="text-center text-body-secondary py-5 border rounded-3 bg-body">
-        <div class="fs-1">🎶</div>
-        Dar neturite grupės. Sukurkite pirmąją →
+        <div class="fs-1 empty-icon">{% icon "notes" %}</div>
+        Dar neturite grupės. Sukurkite pirmąją {% icon "arrow-right" %}
       </div>
     {% endif %}
   </div>
   <div class="col-lg-4">
     <div class="card shadow-sm">
-      <div class="card-header fw-semibold">＋ Nauja grupė</div>
+      <div class="card-header fw-semibold">{% icon "plus" %} Nauja grupė</div>
       <div class="card-body">
         <form method="post" action="{% url 'bands:index' %}" novalidate>
           {% csrf_token %}
