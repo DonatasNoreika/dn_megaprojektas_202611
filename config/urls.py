@@ -15,7 +15,9 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    # Įkelti failai su Range palaikymu (kad grotuve veiktų persukimas)
+    # Kūrimo režime įkeltus failus atiduoda Django (su Range palaikymu, kad grotuve
+    # veiktų persukimas). Serveryje /media/ ir /static/ atiduoda PythonAnywhere
+    # („Static files“ nustatymai, žr. DEPLOY.md).
     urlpatterns.insert(
         0, re_path(rf"^{settings.MEDIA_URL.lstrip('/')}(?P<path>.+)$", serve_media)
     )
