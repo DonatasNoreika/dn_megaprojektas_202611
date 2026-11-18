@@ -1,5 +1,5 @@
 {% load static %}<!doctype html>
-<html lang="lt" data-bs-theme="light">
+<html lang="lt" data-bs-theme="{{ theme|default:'light' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,8 @@
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
 <body class="bg-body-tertiary d-flex flex-column min-vh-100"
-      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+      hx-on:theme-changed="document.documentElement.setAttribute('data-bs-theme', event.detail.value)">
 
 <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
   <div class="container">
@@ -22,6 +23,7 @@
         {% include "partials/nav_modules.html" %}
         <ul class="navbar-nav ms-auto align-items-lg-center">
           <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">⚙️ Moduliai</a></li>
+          <li class="nav-item">{% include "partials/theme_toggle.html" %}</li>
           <li class="nav-item"><span class="nav-link disabled">👤 {{ user.username }}</span></li>
           <li class="nav-item">
             <form method="post" action="{% url 'logout' %}" class="d-inline">

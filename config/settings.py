@@ -46,6 +46,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.modules",
+                "accounts.context_processors.theme",
             ],
         },
     },
