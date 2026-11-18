@@ -50,6 +50,12 @@ CSRF_TRUSTED_ORIGINS = env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS", ["https://donoras.pythonanywhere.com"]
 )
 
+# Registracija tik su kvietimo kodu.
+# DJANGO_REGISTRATION_CODE_REQUIRED=1 – kodas privalomas (numatytai įjungta);
+# jei kodas privalomas, bet DJANGO_REGISTRATION_CODE tuščias – registracija uždaryta.
+REGISTRATION_CODE_REQUIRED = env_bool("DJANGO_REGISTRATION_CODE_REQUIRED", default=True)
+REGISTRATION_CODE = os.environ.get("DJANGO_REGISTRATION_CODE", "").strip()
+
 # HTTPS ir saugūs slapukai – tik serveryje (DEBUG išjungtas)
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

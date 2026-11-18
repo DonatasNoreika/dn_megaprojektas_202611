@@ -8,7 +8,7 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import LoginForm, RegisterForm
+from .forms import LoginForm, RegisterForm, registration_open
 from .models import Profile
 
 
@@ -21,6 +21,9 @@ class UserLoginView(LoginView):
 def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
+
+    if not registration_open():
+        return render(request, "accounts/register.html", {"closed": True})
 
     if request.method == "POST":
         form = RegisterForm(request.POST)
