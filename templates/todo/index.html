@@ -1,6 +1,17 @@
 {% extends "base.html" %}
-{% block title %}✅ Užduočių sąrašas{% endblock %}
+{% block title %}✅ Užduotys{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">✅ Užduočių sąrašas</h1>
-<div class="alert alert-info">Modulis įjungtas. Funkcionalumas bus kuriamas kitame žingsnyje.</div>
+<div class="row g-4">
+  <aside class="col-lg-3">
+    {% include "todo/partials/sidebar.html" %}
+  </aside>
+  <section class="col-lg-9" id="board">
+    {% include "todo/partials/board.html" %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% load static %}
+<script src="{% static 'js/todo.js' %}"></script>
 {% endblock %}

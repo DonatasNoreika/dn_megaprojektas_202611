@@ -1,3 +1,24 @@
 /* Projekto stiliai (papildo Bootstrap 5) */
 .card { transition: border-color .15s ease-in-out; }
 .htmx-request button { opacity: .6; pointer-events: none; }
+
+/* TODO modulis */
+.min-w-0 { min-width: 0; }
+.task-item .task-actions { opacity: .35; transition: opacity .15s; }
+.task-item:hover .task-actions { opacity: 1; }
+details > summary { cursor: pointer; list-style: none; }
+
+/* TODO: eiliškumo keitimo režimas */
+.drag-handle, .reorder-controls, .reorder-hint, .when-reorder { display: none; }
+#board.reorder-mode .drag-handle { display: inline-block; cursor: grab; font-size: 1.2rem; line-height: 1; }
+#board.reorder-mode .reorder-controls { display: flex; }
+#board.reorder-mode .reorder-hint { display: block; }
+#board.reorder-mode .when-reorder { display: inline; }
+#board.reorder-mode .when-normal,
+#board.reorder-mode .task-actions,
+#board.reorder-mode .task-check,
+#board.reorder-mode .task-add,
+#board.reorder-mode .reorder-hide { display: none !important; }
+#board.reorder-mode .task-item { cursor: grab; user-select: none; }
+#board.reorder-mode .task-list { outline: 2px dashed var(--bs-border-color); outline-offset: 3px; }
+.task-item.dragging { opacity: .4; background: var(--bs-tertiary-bg); }

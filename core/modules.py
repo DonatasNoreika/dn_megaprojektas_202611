@@ -28,7 +28,7 @@ MODULES = [
     Module(
         key="todo",
         name="Užduočių sąrašas",
-        description="Paprastas TODO sąrašas su atliktų užduočių žymėjimu.",
+        description="Užduotys su projektais, terminais ir prioritetais.",
         icon="✅",
         url_name="todo:index",
     ),
