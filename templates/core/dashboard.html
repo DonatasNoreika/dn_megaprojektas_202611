@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Moduliai{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Moduliai</h1>
+<p class="text-body-secondary mb-4">Įjunkite funkcionalumą, kurį norite naudoti. Įjungti moduliai atsiras viršutiniame meniu.</p>
+<div class="row g-4">
+  {% for item in items %}
+    <div class="col-md-6 col-lg-4">
+      {% include "core/partials/module_card.html" %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+from django.contrib.auth.views import LogoutView
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("prisijungti/", views.UserLoginView.as_view(), name="login"),
+    path("atsijungti/", LogoutView.as_view(), name="logout"),
+    path("registracija/", views.register, name="register"),
+]
