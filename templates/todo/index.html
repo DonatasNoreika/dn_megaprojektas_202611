@@ -5,7 +5,7 @@
   <aside class="col-lg-3">
     {% include "todo/partials/sidebar.html" %}
   </aside>
-  <section class="col-lg-9" id="board">
+  <section class="col-lg-9" id="board" data-sortable-scope>
     {% include "todo/partials/board.html" %}
   </section>
 </div>
@@ -13,5 +13,5 @@
 
 {% block scripts %}
 {% load static %}
-<script src="{% static 'js/todo.js' %}"></script>
+<script src="{% static 'js/sortable.js' %}"></script>
 {% endblock %}

@@ -8,20 +8,17 @@
 .task-item:hover .task-actions { opacity: 1; }
 details > summary { cursor: pointer; list-style: none; }
 
-/* TODO: eiliškumo keitimo režimas */
+/* Eiliškumo keitimo režimas (static/js/sortable.js) */
 .drag-handle, .reorder-controls, .reorder-hint, .when-reorder { display: none; }
-#board.reorder-mode .drag-handle { display: inline-block; cursor: grab; font-size: 1.2rem; line-height: 1; }
-#board.reorder-mode .reorder-controls { display: flex; }
-#board.reorder-mode .reorder-hint { display: block; }
-#board.reorder-mode .when-reorder { display: inline; }
-#board.reorder-mode .when-normal,
-#board.reorder-mode .task-actions,
-#board.reorder-mode .task-check,
-#board.reorder-mode .task-add,
-#board.reorder-mode .reorder-hide { display: none !important; }
-#board.reorder-mode .task-item { cursor: grab; user-select: none; }
-#board.reorder-mode .task-list { outline: 2px dashed var(--bs-border-color); outline-offset: 3px; }
-.task-item.dragging { opacity: .4; background: var(--bs-tertiary-bg); }
+.reorder-mode .drag-handle { display: inline-block; cursor: grab; font-size: 1.2rem; line-height: 1; }
+.reorder-mode .reorder-controls { display: flex; }
+.reorder-mode .reorder-hint { display: block; }
+.reorder-mode .when-reorder, .reorder-on .when-reorder { display: inline; }
+.reorder-mode .when-normal, .reorder-on .when-normal,
+.reorder-mode .reorder-hide { display: none !important; }
+.reorder-mode .sortable-item { cursor: grab; user-select: none; }
+.reorder-mode .sortable-list { outline: 2px dashed var(--bs-border-color); outline-offset: 3px; }
+.sortable-item.dragging { opacity: .4; background: var(--bs-tertiary-bg); }
 
 /* Inventorius */
 .item-thumb { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
@@ -30,3 +27,37 @@ details > summary { cursor: pointer; list-style: none; }
 .item-photo { max-height: 70vh; width: 100%; object-fit: contain; background: var(--bs-tertiary-bg); }
 .item-photo-empty { aspect-ratio: 4 / 3; }
 .photo-current { max-height: 240px; }
+
+/* Muzikos grupės */
+.band-card { transition: transform .1s ease-in-out; }
+.band-card:hover { transform: translateY(-2px); }
+.starter {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--bs-tertiary-bg); position: relative; font-size: 1.05rem;
+}
+.starter-none { background: transparent; }
+.starter-drums { background: rgba(var(--bs-danger-rgb), .15); }
+.starter-guitar { background: rgba(var(--bs-warning-rgb), .2); }
+.starter-bass { background: rgba(var(--bs-info-rgb), .2); }
+.starter-bass .starter-icon { filter: hue-rotate(170deg) saturate(1.4); }
+.starter-bass::after {
+  content: "B"; position: absolute; right: -4px; bottom: -3px;
+  font-size: .6rem; font-weight: 700; line-height: 1; padding: 2px 3px; border-radius: 4px;
+  background: var(--bs-info); color: #000;
+}
+.starter-synth { background: rgba(var(--bs-primary-rgb), .15); }
+.starter-vocals { background: rgba(var(--bs-success-rgb), .15); }
+.lyrics { white-space: pre-wrap; font-size: 1.1rem; line-height: 1.6; }
+.player-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; padding: .5rem 0;
+  background: var(--bs-body-bg); border-top: 1px solid var(--bs-border-color);
+  box-shadow: 0 -.25rem .75rem rgba(0, 0, 0, .1);
+}
+body.has-player { padding-bottom: 5rem; }
+
+@media print {
+  .setlist .list-group-item { font-size: 1.6rem; border: 0; padding: .3rem 0; }
+  .setlist .setlist-title { font-weight: 700; }
+  .setlist, .card { box-shadow: none !important; }
+}

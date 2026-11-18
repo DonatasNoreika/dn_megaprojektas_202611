@@ -35,7 +35,7 @@ MODULES = [
     Module(
         key="bands",
         name="Muzikos grupės",
-        description="Grupių, narių, repeticijų ir koncertų administravimas.",
+        description="Grupės, dainos, albumai ir setlistai koncertams.",
         icon="🎸",
         url_name="bands:index",
     ),

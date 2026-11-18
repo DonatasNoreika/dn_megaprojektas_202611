@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     # Projekto programos
     "core",
     "accounts",
+    "backup",
     # Moduliai
     "inventory",
     "todo",
