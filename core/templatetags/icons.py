@@ -42,6 +42,9 @@ ICONS = {
     "done": ("✔️", "bi-check2-circle"),
     "clock": ("⏱", "bi-stopwatch"),
     "history": ("🕘", "bi-clock-history"),
+    "view-grid": ("▦", "bi-grid-3x2-gap-fill"),
+    "view-list": ("☰", "bi-list-ul"),
+    "chevron": ("›", "bi-chevron-right"),
     # moduliai
     "inventory": ("📦", "bi-box-seam-fill"),
     "todo": ("✅", "bi-check2-square"),

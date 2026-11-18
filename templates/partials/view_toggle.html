@@ -1,0 +1,11 @@
+{# Perjungiklis „Blokeliai / Sąrašas“. Parametrai: display, url, (nebūtina) target, include #}
+<div class="btn-group btn-group-sm view-toggle" role="group" aria-label="Atvaizdavimas">
+  {% for mode, label, icon_name in view_modes %}
+    <a href="{{ url }}?display={{ mode }}"
+       {% if target %}hx-get="{{ url }}?display={{ mode }}" hx-target="{{ target }}"{% if include %} hx-include="{{ include }}"{% endif %}{% endif %}
+       class="btn btn-outline-secondary{% if display == mode %} active{% endif %}" title="{{ label }}"
+       {% if display == mode %}aria-pressed="true"{% endif %}>
+      {% icon icon_name %}<span class="d-none d-sm-inline ms-1">{{ label }}</span>
+    </a>
+  {% endfor %}
+</div>

@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from accounts.models import view_mode
 from core.decorators import module_required
 
 from .forms import ItemForm, LocationForm
@@ -73,6 +74,8 @@ def index(request):
         "q": q,
         "title": title,
         "current_location": current_location,
+        "display": view_mode(request, "inventory"),
+        "view_modes": [("grid", "Blokeliai", "view-grid"), ("list", "Sąrašas", "view-list")],
     }
     ctx.update(_sidebar_context(user, location_param))
 

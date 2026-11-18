@@ -389,3 +389,10 @@
   [data-ui="modern"] main h1 { color: #000; background: none; }
   [data-ui="modern"] .list-group-numbered > .list-group-item::before { background: none; color: #000; }
 }
+
+/* Sąrašo atvaizdavimas */
+[data-ui="modern"] .view-toggle { background: var(--app-surface); border-radius: 50rem; padding: .2rem; border: 1px solid var(--app-surface-border); }
+[data-ui="modern"] .view-toggle .btn { border: 0 !important; border-radius: 50rem !important; background: transparent; }
+[data-ui="modern"] .view-toggle .btn.active { background: var(--app-gradient); color: #fff; box-shadow: var(--app-glow); }
+[data-ui="modern"] .item-row-thumb { border-radius: .75rem; }
+[data-ui="modern"] .item-row-thumb-empty { color: var(--app-accent); background: rgba(var(--app-accent-rgb), .1); }

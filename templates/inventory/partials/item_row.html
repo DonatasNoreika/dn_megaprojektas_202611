@@ -1,0 +1,19 @@
+<a href="{% url 'inventory:item_detail' item.pk %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2">
+  {% if item.image_url %}
+    <img src="{{ item.image_url }}" class="item-row-thumb flex-shrink-0" alt="" loading="lazy">
+  {% else %}
+    <span class="item-row-thumb item-row-thumb-empty flex-shrink-0">{% icon "box" %}</span>
+  {% endif %}
+  <div class="flex-grow-1 min-w-0">
+    <div class="fw-semibold text-truncate">{{ item.name }}</div>
+    {% if item.description %}<div class="small text-body-secondary text-truncate">{{ item.description }}</div>{% endif %}
+  </div>
+  <div class="d-none d-md-flex flex-column align-items-end small text-body-secondary text-nowrap item-row-meta">
+    {% with loc=item.effective_location %}{% if loc %}<span>{% icon "pin" %} {{ loc.name }}</span>{% endif %}{% endwith %}
+    {% if item.parent %}<span>{% icon "inside" %} {{ item.parent.name }}</span>{% endif %}
+  </div>
+  {% if item.children_count %}
+    <span class="badge text-bg-secondary rounded-pill" title="Daiktų viduje">{% icon "children" %} {{ item.children_count }}</span>
+  {% endif %}
+  <span class="text-body-tertiary">{% icon "chevron" %}</span>
+</a>

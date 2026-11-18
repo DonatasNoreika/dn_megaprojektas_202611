@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from accounts.models import view_mode
 from core.decorators import module_required
 
 from .forms import AlbumForm, BandForm, SetlistForm, SongForm
@@ -72,7 +73,16 @@ def index(request):
             band.save()
             messages.success(request, f"Grupė „{band.name}“ sukurta.")
             return redirect("bands:setlist_list", band_id=band.pk)
-    return render(request, "bands/index.html", {"bands": bands, "form": form})
+    return render(
+        request,
+        "bands/index.html",
+        {
+            "bands": bands,
+            "form": form,
+            "display": view_mode(request, "bands"),
+            "view_modes": [("grid", "Blokeliai", "view-grid"), ("list", "Sąrašas", "view-list")],
+        },
+    )
 
 
 @module_required(MODULE)

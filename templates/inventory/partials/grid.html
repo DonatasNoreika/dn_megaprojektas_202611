@@ -1,7 +1,9 @@
 <input type="hidden" id="filter-location" name="location" value="{{ location_param }}">
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h4 mb-0">{{ title }} <span class="text-body-secondary fs-6">({{ items|length }})</span></h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0 me-auto">{{ title }} <span class="text-body-secondary fs-6">({{ items|length }})</span></h1>
+  {% url 'inventory:index' as inventory_url %}
+  {% include "partials/view_toggle.html" with url=inventory_url target="#items" include="#search-q, #filter-location" %}
   {% if current_location %}
     <button class="btn btn-outline-danger btn-sm"
             hx-post="{% url 'inventory:location_delete' current_location.pk %}"
@@ -11,7 +13,11 @@
   {% endif %}
 </div>
 
-{% if items %}
+{% if items and display == "list" %}
+  <div class="list-group shadow-sm item-list">
+    {% for item in items %}{% include "inventory/partials/item_row.html" %}{% endfor %}
+  </div>
+{% elif items %}
   <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
     {% for item in items %}
       <div class="col">{% include "inventory/partials/item_card.html" %}</div>

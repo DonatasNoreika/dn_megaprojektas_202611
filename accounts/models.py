@@ -17,6 +17,8 @@ class Profile(models.Model):
     )
     theme = models.CharField("Režimas", max_length=10, choices=THEMES, default=THEME_LIGHT)
     ui_style = models.CharField("Išvaizda", max_length=20, choices=STYLES, default=STYLE_CLASSIC)
+    # sąrašų atvaizdavimas, pvz. {"inventory": "list", "bands": "grid"}
+    view_prefs = models.JSONField("Sąrašų atvaizdavimas", default=dict, blank=True)
 
     class Meta:
         verbose_name = "Profilis"
@@ -44,3 +46,30 @@ def get_theme(user):
 def get_ui_style(user):
     profile = get_profile(user)
     return profile.ui_style if profile else Profile.STYLE_CLASSIC
+
+
+VIEW_MODES = ("grid", "list")
+
+
+def view_mode(request, key, default="grid"):
+    """Sąrašo atvaizdavimas (blokeliai / sąrašas) vartotojui.
+
+    Jei užklausoje yra ?display=grid|list – įsimenama profilyje.
+    """
+    user = request.user
+    requested = request.GET.get("display")
+    profile = get_profile(user)
+    if requested in VIEW_MODES and user.is_authenticated:
+        if profile is None:
+            profile = Profile.objects.create(user=user)
+        prefs = dict(profile.view_prefs or {})
+        if prefs.get(key) != requested:
+            prefs[key] = requested
+            profile.view_prefs = prefs
+            profile.save(update_fields=["view_prefs"])
+        return requested
+    if profile and isinstance(profile.view_prefs, dict):
+        mode = profile.view_prefs.get(key)
+        if mode in VIEW_MODES:
+            return mode
+    return default
