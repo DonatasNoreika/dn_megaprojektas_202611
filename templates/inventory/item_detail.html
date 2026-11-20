@@ -46,9 +46,21 @@
     {% if item.description %}
       <p class="mb-4">{{ item.description|linebreaksbr }}</p>
     {% endif %}
+    {% if pending_transfer %}
+      <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 py-2">
+        <span class="me-auto">{% icon "transfer" %} Perduodama vartotojui <strong>{{ pending_transfer.to_user.username }}</strong> – laukia patvirtinimo.</span>
+        <form method="post" action="{% url 'inventory:transfer_cancel' pending_transfer.pk %}">
+          {% csrf_token %}<input type="hidden" name="next" value="item">
+          <button type="submit" class="btn btn-sm btn-outline-secondary">Atšaukti perdavimą</button>
+        </form>
+      </div>
+    {% endif %}
     <div class="d-flex flex-wrap gap-2">
       <a href="{% url 'inventory:item_edit' item.pk %}" class="btn btn-primary">{% icon "edit" %} Redaguoti</a>
       <a href="{% url 'inventory:item_create' %}?parent={{ item.pk }}" class="btn btn-outline-primary">{% icon "plus" %} Įdėti daiktą į vidų</a>
+      {% if not pending_transfer %}
+        <a href="{% url 'inventory:transfer_create' %}?item={{ item.pk }}" class="btn btn-outline-primary">{% icon "transfer" %} Perduoti</a>
+      {% endif %}
       <button class="btn btn-outline-danger ms-auto"
               hx-post="{% url 'inventory:item_delete' item.pk %}"
               hx-confirm="Ištrinti „{{ item.name }}“?{% if children %} Vidiniai daiktai neliks priskirti jokiam daiktui.{% endif %}">

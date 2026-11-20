@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}🔁 Daiktų perdavimai{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'inventory:index' %}">Inventorius</a></li>
+    <li class="breadcrumb-item active">Perdavimai</li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+  <h1 class="h3 mb-0 me-auto">{% icon "transfer" %} Daiktų perdavimai</h1>
+  <a href="{% url 'inventory:transfer_create' %}" class="btn btn-primary">{% icon "transfer" %} Perduoti daiktą</a>
+</div>
+
+<h2 class="h5 mb-2">{% icon "incoming" %} Gaunami daiktai {% if incoming %}<span class="badge text-bg-danger rounded-pill">{{ incoming|length }}</span>{% endif %}</h2>
+{% if incoming %}
+  <div class="list-group shadow-sm mb-4">
+    {% for t in incoming %}{% include "inventory/partials/transfer_row.html" with mode="incoming" %}{% endfor %}
+  </div>
+{% else %}
+  <p class="text-body-secondary mb-4">Jums niekas nieko neperduoda.</p>
+{% endif %}
+
+<h2 class="h5 mb-2">{% icon "outgoing" %} Siunčiami daiktai</h2>
+{% if outgoing %}
+  <div class="list-group shadow-sm mb-4">
+    {% for t in outgoing %}{% include "inventory/partials/transfer_row.html" with mode="outgoing" %}{% endfor %}
+  </div>
+{% else %}
+  <p class="text-body-secondary mb-4">Nėra perdavimų, laukiančių patvirtinimo.</p>
+{% endif %}
+
+<h2 class="h5 mb-2">{% icon "history" %} Istorija</h2>
+{% if history %}
+  <div class="list-group shadow-sm">
+    {% for t in history %}{% include "inventory/partials/transfer_row.html" with mode="history" %}{% endfor %}
+  </div>
+{% else %}
+  <p class="text-body-secondary">Perdavimų istorija tuščia.</p>
+{% endif %}
+{% endblock %}

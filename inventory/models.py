@@ -138,3 +138,62 @@ class Item(models.Model):
         if self.photo:
             return self.photo.url
         return ""
+
+
+class ItemTransfer(models.Model):
+    """Daikto (kartu su jo turiniu) perdavimas kitam vartotojui.
+
+    Kol gavėjas nepatvirtino – daiktas lieka savininkui (status=pending).
+    Priėmus daiktas ir visi jame esantys daiktai pereina gavėjui, be vietos.
+    Įrašas lieka kaip istorija abiem pusėms.
+    """
+
+    PENDING, ACCEPTED, DECLINED, CANCELLED = "pending", "accepted", "declined", "cancelled"
+    STATUSES = [
+        (PENDING, "Laukia patvirtinimo"),
+        (ACCEPTED, "Priimta"),
+        (DECLINED, "Atmesta"),
+        (CANCELLED, "Atšaukta"),
+    ]
+
+    item = models.ForeignKey(
+        Item, on_delete=models.SET_NULL, null=True, blank=True, related_name="transfers"
+    )
+    from_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="inventory_transfers_sent"
+    )
+    to_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="inventory_transfers_received"
+    )
+    # kopijos istorijai (daiktas vėliau gali būti pervadintas ar ištrintas)
+    item_name = models.CharField("Daiktas", max_length=200)
+    item_count = models.PositiveIntegerField("Daiktų kartu su turiniu", default=1)
+    message = models.TextField("Žinutė", blank=True)
+    status = models.CharField("Būsena", max_length=20, choices=STATUSES, default=PENDING)
+    created_at = models.DateTimeField("Sukurta", auto_now_add=True)
+    decided_at = models.DateTimeField("Išspręsta", null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Perdavimas"
+        verbose_name_plural = "Perdavimai"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["item"], condition=models.Q(status="pending"),
+                name="unique_inventory_pending_transfer",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.item_name}: {self.from_user} → {self.to_user}"
+
+    @property
+    def is_pending(self):
+        return self.status == self.PENDING
+
+    @property
+    def status_css(self):
+        return {
+            self.PENDING: "warning", self.ACCEPTED: "success",
+            self.DECLINED: "danger", self.CANCELLED: "secondary",
+        }[self.status]

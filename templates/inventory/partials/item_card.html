@@ -12,6 +12,7 @@
       {% endwith %}
       {% if item.parent %}<div class="text-truncate">{% icon "inside" %} {{ item.parent.name }}</div>{% endif %}
       {% if item.children_count %}<div>{% icon "children" %} viduje: {{ item.children_count }}</div>{% endif %}
+      {% if item.pending_transfer %}<span class="badge text-bg-warning">{% icon "transfer" %} Perduodama</span>{% endif %}
     </div>
   </div>
 </div>

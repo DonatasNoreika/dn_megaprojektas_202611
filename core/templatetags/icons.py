@@ -55,6 +55,9 @@ ICONS = {
     "pin": ("📍", "bi-geo-alt-fill"),
     "inside": ("⤷", "bi-arrow-return-right"),
     "children": ("🗂️", "bi-diagram-3"),
+    "transfer": ("🔁", "bi-arrow-left-right"),
+    "incoming": ("📥", "bi-box-arrow-in-down"),
+    "outgoing": ("📤", "bi-send"),
     # muzika
     "guitar": ("🎸", "svg:guitar"),
     "note": ("🎵", "bi-music-note-beamed"),

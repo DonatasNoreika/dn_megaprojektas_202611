@@ -1,15 +1,18 @@
 from django.contrib import messages
-from django.db.models import Count
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.db.models import Count, Exists, OuterRef, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import view_mode
 from core.decorators import module_required
 
-from .forms import ItemForm, LocationForm
-from .models import Item, Location, delete_file
+from .forms import ItemForm, LocationForm, TransferForm
+from .models import Item, ItemTransfer, Location, delete_file
 
 MODULE = "inventory"
 
@@ -49,7 +52,12 @@ def index(request):
     items = (
         Item.objects.filter(user=user)
         .select_related("location", "parent__location", "parent__parent__location")
-        .annotate(children_count=Count("children"))
+        .annotate(
+            children_count=Count("children"),
+            pending_transfer=Exists(
+                ItemTransfer.objects.filter(item=OuterRef("pk"), status=ItemTransfer.PENDING)
+            ),
+        )
     )
 
     current_location = None
@@ -76,6 +84,7 @@ def index(request):
         "current_location": current_location,
         "display": view_mode(request, "inventory"),
         "view_modes": [("grid", "Blokeliai", "view-grid"), ("list", "Sąrašas", "view-list")],
+        "incoming_count": ItemTransfer.objects.filter(to_user=user, status=ItemTransfer.PENDING).count(),
     }
     ctx.update(_sidebar_context(user, location_param))
 
@@ -95,10 +104,11 @@ def item_detail(request, pk):
         item.children.select_related("location", "parent__location")
         .annotate(children_count=Count("children"))
     )
+    pending = ItemTransfer.objects.filter(item=item, status=ItemTransfer.PENDING).select_related("to_user").first()
     return render(
         request,
         "inventory/item_detail.html",
-        {"item": item, "children": children, "ancestors": item.ancestors()},
+        {"item": item, "children": children, "ancestors": item.ancestors(), "pending_transfer": pending},
     )
 
 
@@ -203,3 +213,117 @@ def location_delete(request, pk):
     location.delete()
     messages.success(request, f"Vieta „{name}“ ištrinta, jos daiktai liko be vietos.")
     return _htmx_redirect(request, reverse("inventory:index"))
+
+
+# ---------- perdavimai ----------
+
+def _recent_recipients(user):
+    """Vartotojai, kuriems jau buvo perduota – pasiūlymams (<datalist>)."""
+    return list(
+        get_user_model().objects.filter(inventory_transfers_received__from_user=user)
+        .distinct().order_by("username").values_list("username", flat=True)[:50]
+    )
+
+
+@module_required(MODULE)
+def transfers(request):
+    user = request.user
+    qs = ItemTransfer.objects.select_related("from_user", "to_user", "item")
+    return render(request, "inventory/transfers.html", {
+        "incoming": qs.filter(to_user=user, status=ItemTransfer.PENDING),
+        "outgoing": qs.filter(from_user=user, status=ItemTransfer.PENDING),
+        "history": qs.filter(Q(to_user=user) | Q(from_user=user)).exclude(status=ItemTransfer.PENDING)[:100],
+    })
+
+
+@module_required(MODULE)
+def transfer_create(request):
+    user = request.user
+    if request.method == "POST":
+        form = TransferForm(request.POST, user=user)
+        if form.is_valid():
+            item = form.item_obj
+            ItemTransfer.objects.create(
+                item=item,
+                from_user=user,
+                to_user=form.recipient,
+                item_name=item.name,
+                item_count=1 + len(item.descendant_ids()),
+                message=form.cleaned_data["message"],
+            )
+            messages.success(
+                request,
+                f"Daiktas „{item.name}“ laukia, kol {form.recipient.get_username()} patvirtins perdavimą.",
+            )
+            return redirect("inventory:transfers")
+    else:
+        initial = {}
+        item_param = request.GET.get("item", "")
+        if item_param.isdigit():
+            initial["item"] = int(item_param)
+        form = TransferForm(user=user, initial=initial)
+
+    item = None
+    item_value = form["item"].value()
+    if str(item_value or "").isdigit():
+        item = Item.objects.filter(pk=item_value, user=user).first()
+    return render(request, "inventory/transfer_form.html", {
+        "form": form, "item": item, "recipients": _recent_recipients(user),
+    })
+
+
+def _close(transfer, status):
+    transfer.status = status
+    transfer.decided_at = timezone.now()
+    transfer.save(update_fields=["status", "decided_at"])
+
+
+@module_required(MODULE)
+@require_POST
+def transfer_accept(request, pk):
+    user = request.user
+    with transaction.atomic():
+        transfer = get_object_or_404(
+            ItemTransfer.objects.select_related("item", "from_user"),
+            pk=pk, to_user=user, status=ItemTransfer.PENDING,
+        )
+        item = transfer.item
+        if item is None or item.user_id != transfer.from_user_id:
+            _close(transfer, ItemTransfer.CANCELLED)
+            messages.error(request, f"Daiktas „{transfer.item_name}“ nebeprieinamas – perdavimas atšauktas.")
+            return redirect("inventory:transfers")
+
+        ids = item.descendant_ids() | {item.pk}
+        now = timezone.now()
+        # visas daiktas su turiniu pereina gavėjui; siuntėjo vietos gavėjui nieko nereiškia
+        Item.objects.filter(pk__in=ids).update(user=user, location=None, updated_at=now)
+        Item.objects.filter(pk=item.pk).update(parent=None)
+        _close(transfer, ItemTransfer.ACCEPTED)
+        # kiti laukiantys šių daiktų perdavimai nebeaktualūs
+        ItemTransfer.objects.filter(item_id__in=ids, status=ItemTransfer.PENDING).update(
+            status=ItemTransfer.CANCELLED, decided_at=now
+        )
+
+    extra = f" (kartu su {len(ids) - 1} daiktais viduje)" if len(ids) > 1 else ""
+    messages.success(request, f"Daiktas „{item.name}“ priimtas{extra}. Priskirkite jam vietą.")
+    return redirect("inventory:item_detail", pk=item.pk)
+
+
+@module_required(MODULE)
+@require_POST
+def transfer_decline(request, pk):
+    transfer = get_object_or_404(ItemTransfer, pk=pk, to_user=request.user, status=ItemTransfer.PENDING)
+    _close(transfer, ItemTransfer.DECLINED)
+    messages.info(request, f"Daiktas „{transfer.item_name}“ atmestas – jis liks savininkui.")
+    return redirect("inventory:transfers")
+
+
+@module_required(MODULE)
+@require_POST
+def transfer_cancel(request, pk):
+    transfer = get_object_or_404(ItemTransfer, pk=pk, from_user=request.user, status=ItemTransfer.PENDING)
+    _close(transfer, ItemTransfer.CANCELLED)
+    messages.info(request, f"Daikto „{transfer.item_name}“ perdavimas atšauktas.")
+    if transfer.item_id and request.POST.get("next") == "item":
+        return redirect("inventory:item_detail", pk=transfer.item_id)
+    return redirect("inventory:transfers")

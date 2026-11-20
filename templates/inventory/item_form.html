@@ -52,6 +52,9 @@
       <div class="d-flex gap-2 mt-4">
         <button type="submit" class="btn btn-primary">Išsaugoti</button>
         <a href="{% if item %}{% url 'inventory:item_detail' item.pk %}{% else %}{% url 'inventory:index' %}{% endif %}" class="btn btn-outline-secondary">Atšaukti</a>
+        {% if item %}
+          <a href="{% url 'inventory:transfer_create' %}?item={{ item.pk }}" class="btn btn-outline-primary ms-auto">{% icon "transfer" %} Perduoti kitam vartotojui</a>
+        {% endif %}
       </div>
     </form>
   </div>

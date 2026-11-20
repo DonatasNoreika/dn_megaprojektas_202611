@@ -12,6 +12,7 @@
     {% with loc=item.effective_location %}{% if loc %}<span>{% icon "pin" %} {{ loc.name }}</span>{% endif %}{% endwith %}
     {% if item.parent %}<span>{% icon "inside" %} {{ item.parent.name }}</span>{% endif %}
   </div>
+  {% if item.pending_transfer %}<span class="badge text-bg-warning">{% icon "transfer" %} Perduodama</span>{% endif %}
   {% if item.children_count %}
     <span class="badge text-bg-secondary rounded-pill" title="Daiktų viduje">{% icon "children" %} {{ item.children_count }}</span>
   {% endif %}

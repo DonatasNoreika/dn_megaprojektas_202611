@@ -1,0 +1,46 @@
+{# t – ItemTransfer; mode – incoming | outgoing | history #}
+<div class="list-group-item d-flex flex-wrap align-items-center gap-3 py-2">
+  {% if t.item and t.item.user_id == user.pk and t.item.image_url %}
+    <img src="{{ t.item.image_url }}" class="item-row-thumb flex-shrink-0" alt="">
+  {% elif mode == "incoming" and t.item.image_url %}
+    <img src="{{ t.item.image_url }}" class="item-row-thumb flex-shrink-0" alt="">
+  {% else %}
+    <span class="item-row-thumb item-row-thumb-empty flex-shrink-0">{% icon "box" %}</span>
+  {% endif %}
+  <div class="flex-grow-1 min-w-0">
+    <div class="fw-semibold text-truncate">
+      {% if t.item and t.item.user_id == user.pk %}
+        <a href="{% url 'inventory:item_detail' t.item.pk %}" class="text-decoration-none">{{ t.item_name }}</a>
+      {% else %}{{ t.item_name }}{% endif %}
+      {% if t.item_count > 1 %}<span class="badge text-bg-secondary rounded-pill fw-normal" title="Kartu su turiniu">{% icon "children" %} {{ t.item_count }}</span>{% endif %}
+    </div>
+    <div class="small text-body-secondary">
+      {% if t.from_user_id == user.pk %}
+        {% icon "outgoing" %} Kam: <strong>{{ t.to_user.username }}</strong>
+      {% else %}
+        {% icon "incoming" %} Nuo: <strong>{{ t.from_user.username }}</strong>
+      {% endif %}
+      · {{ t.created_at|date:"Y-m-d H:i" }}
+      {% if t.decided_at %} → {{ t.decided_at|date:"Y-m-d H:i" }}{% endif %}
+    </div>
+    {% if mode == "incoming" and t.item.description %}<div class="small text-truncate">{{ t.item.description }}</div>{% endif %}
+    {% if t.message %}<div class="small fst-italic mt-1">„{{ t.message }}“</div>{% endif %}
+  </div>
+  {% if mode == "incoming" %}
+    <div class="d-flex gap-2">
+      <form method="post" action="{% url 'inventory:transfer_accept' t.pk %}">{% csrf_token %}
+        <button type="submit" class="btn btn-success btn-sm">{% icon "check" %} Priimti</button>
+      </form>
+      <form method="post" action="{% url 'inventory:transfer_decline' t.pk %}" onsubmit="return confirm('Atmesti „{{ t.item_name|escapejs }}“?')">{% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">{% icon "x" %} Atmesti</button>
+      </form>
+    </div>
+  {% elif mode == "outgoing" %}
+    <span class="badge text-bg-warning">Laukia patvirtinimo</span>
+    <form method="post" action="{% url 'inventory:transfer_cancel' t.pk %}">{% csrf_token %}
+      <button type="submit" class="btn btn-outline-secondary btn-sm">Atšaukti</button>
+    </form>
+  {% else %}
+    <span class="badge text-bg-{{ t.status_css }}">{{ t.get_status_display }}</span>
+  {% endif %}
+</div>

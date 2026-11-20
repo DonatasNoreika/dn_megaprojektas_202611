@@ -11,8 +11,12 @@
              id="search-q" name="q" value="{{ q }}" placeholder="🔍 Ieškoti daikto…"
              hx-get="{% url 'inventory:index' %}" hx-trigger="input changed delay:300ms, search"
              hx-target="#items" hx-include="#filter-location" hx-push-url="true">
+      <a href="{% url 'inventory:transfers' %}" class="btn btn-outline-primary ms-auto position-relative">
+        {% icon "transfer" %} Perdavimai
+        {% if incoming_count %}<span class="badge text-bg-danger rounded-pill ms-1" title="Gaunami daiktai">{{ incoming_count }}</span>{% endif %}
+      </a>
       <a href="{% url 'inventory:item_create' %}{% if current_location %}?location={{ current_location.pk }}{% endif %}"
-         class="btn btn-primary ms-auto">{% icon "plus" %} Naujas daiktas</a>
+         class="btn btn-primary">{% icon "plus" %} Naujas daiktas</a>
     </div>
     <div id="items">
       {% include "inventory/partials/grid.html" %}

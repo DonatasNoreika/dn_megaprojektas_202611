@@ -1,10 +1,12 @@
 import os
 
 from django import forms
+from django.contrib.auth import get_user_model
 
 from core.forms import BootstrapFormMixin
+from core.modules import enabled_keys
 
-from .models import Item, Location
+from .models import Item, ItemTransfer, Location
 
 ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 MAX_PHOTO_MB = 10  # jei JS veikia, failas būna ~0,1–0,5 MB
@@ -103,3 +105,57 @@ class LocationForm(BootstrapFormMixin, forms.ModelForm):
         if qs.exists():
             raise forms.ValidationError("Tokia vieta jau yra.")
         return name
+
+
+class TransferForm(BootstrapFormMixin, forms.Form):
+    """Daikto perdavimas kitam vartotojui (gavėjas nurodomas tiksliu vartotojo vardu)."""
+
+    item = forms.TypedChoiceField(label="Daiktas", coerce=int)
+    username = forms.CharField(
+        label="Gavėjo vartotojo vardas",
+        max_length=150,
+        widget=forms.TextInput(attrs={
+            "list": "transfer-recipients", "autocomplete": "off",
+            "autocapitalize": "none", "spellcheck": "false",
+        }),
+        help_text="Įveskite tikslų vartotojo vardą, kuriuo gavėjas jungiasi prie sistemos.",
+    )
+    message = forms.CharField(
+        label="Žinutė gavėjui", required=False,
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "Nebūtina"}),
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        self.recipient = None
+        self.item_obj = None
+        pending = set(
+            ItemTransfer.objects.filter(from_user=user, status=ItemTransfer.PENDING)
+            .exclude(item__isnull=True).values_list("item_id", flat=True)
+        )
+        self.fields["item"].choices = [("", "— Pasirinkite daiktą —")] + [
+            (pk, label) for pk, label in item_path_labels(user) if pk not in pending
+        ]
+
+    def clean_item(self):
+        pk = self.cleaned_data["item"]
+        item = Item.objects.filter(pk=pk, user=self.user).first()
+        if item is None:
+            raise forms.ValidationError("Daiktas nerastas.")
+        if ItemTransfer.objects.filter(item=item, status=ItemTransfer.PENDING).exists():
+            raise forms.ValidationError("Šis daiktas jau laukia perdavimo patvirtinimo.")
+        self.item_obj = item
+        return pk
+
+    def clean_username(self):
+        name = self.cleaned_data["username"].strip()
+        recipient = get_user_model().objects.filter(username__iexact=name, is_active=True).first()
+        if recipient is None:
+            raise forms.ValidationError(f"Vartotojas „{name}“ nerastas. Patikrinkite vardą.")
+        if recipient.pk == self.user.pk:
+            raise forms.ValidationError("Sau perduoti daikto negalima.")
+        if "inventory" not in enabled_keys(recipient):
+            raise forms.ValidationError("Šis vartotojas nenaudoja daiktų inventorizacijos modulio.")
+        self.recipient = recipient
+        return recipient.get_username()
