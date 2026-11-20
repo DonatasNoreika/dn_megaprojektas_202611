@@ -1,0 +1,20 @@
+<form hx-post="{{ action }}" hx-target="#board">
+  <input type="hidden" name="edit" value="1">
+  <input type="hidden" name="filter" value="{{ filter }}">
+  <div class="modal-header">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Uždaryti"></button>
+  </div>
+  <div class="modal-body">
+    {% include "partials/form_fields.html" %}
+  </div>
+  <div class="modal-footer">
+    {% if delete_url %}
+      <button type="button" class="btn btn-outline-danger me-auto"
+              hx-post="{{ delete_url }}" hx-include="closest form" hx-target="#board"
+              hx-confirm="{{ delete_confirm }}">{% icon "trash" %} Ištrinti</button>
+    {% endif %}
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Atšaukti</button>
+    <button type="submit" class="btn btn-primary">Išsaugoti</button>
+  </div>
+</form>

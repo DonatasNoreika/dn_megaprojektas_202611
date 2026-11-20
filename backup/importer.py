@@ -11,6 +11,7 @@ from django.db import transaction
 from bands.forms import parse_duration
 from bands.models import Album, AlbumTrack, Band, Setlist, SetlistSong, Song
 from inventory.models import Item, Location
+from storyteller.models import Listener, Story, Telling
 
 from .exporter import FORMAT_NAME
 
@@ -53,7 +54,7 @@ class Importer:
         self.replace = replace
         self.stats = {k: 0 for k in (
             "locations", "items", "bands", "songs", "albums", "album_tracks",
-            "setlists", "setlist_songs", "files",
+            "setlists", "setlist_songs", "stories", "listeners", "tellings", "files",
         )}
         self.missing_files = []
         self.renamed_bands = []
@@ -109,6 +110,7 @@ class Importer:
                     self._delete_existing()
                 self._import_inventory(conn)
                 self._import_bands(conn)
+                self._import_storyteller(conn)
         except Exception:
             for name in self._saved_files:  # atšaukiam įrašytus failus
                 if default_storage.exists(name):
@@ -128,6 +130,8 @@ class Importer:
         Location.objects.filter(user=self.user).delete()
         # dainų garso failus ištrins post_delete signalas (po sėkmingo commit)
         Band.objects.filter(owner=self.user).delete()
+        Story.objects.filter(user=self.user).delete()  # kartu su žymomis (tellings)
+        Listener.objects.filter(user=self.user).delete()
 
         def cleanup():
             for name in old_files:
@@ -268,3 +272,43 @@ class Importer:
                 SetlistSong.objects.create(setlist=setlist, song=song, position=_int(r["position"]) or 0)
                 seen.add((setlist.pk, song.pk))
                 self.stats["setlist_songs"] += 1
+
+    def _import_storyteller(self, conn):
+        # žmonės – kaip vietos: to paties vardo nedubliuojam (vardas unikalus)
+        listener_map = {}
+        existing = {l.name.lower(): l for l in Listener.objects.filter(user=self.user)}
+        for r in self._rows(conn, "listeners", order="position, id"):
+            name = _text(r["name"], 100).strip()
+            if not name:
+                continue
+            listener = existing.get(name.lower())
+            if listener is None:
+                listener = Listener.objects.create(
+                    user=self.user, name=name, notes=_text(r["notes"]),
+                    position=_int(r["position"]) or 0,
+                )
+                existing[name.lower()] = listener
+                self.stats["listeners"] += 1
+            listener_map[r["id"]] = listener
+
+        story_map = {}
+        for r in self._rows(conn, "stories", order="position, id"):
+            story_map[r["id"]] = Story.objects.create(
+                user=self.user,
+                title=_text(r["title"], 200).strip() or "Be pavadinimo",
+                notes=_text(r["notes"]),
+                position=_int(r["position"]) or 0,
+            )
+            self.stats["stories"] += 1
+
+        seen = set()
+        for r in self._rows(conn, "tellings"):
+            story, listener = story_map.get(r["story_id"]), listener_map.get(r["listener_id"])
+            if story and listener and (story.pk, listener.pk) not in seen:
+                telling = Telling(story=story, listener=listener, note=_text(r["note"]))
+                told_on = _date(r["told_on"])
+                if told_on:
+                    telling.told_on = told_on
+                telling.save()
+                seen.add((story.pk, listener.pk))
+                self.stats["tellings"] += 1

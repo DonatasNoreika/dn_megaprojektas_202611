@@ -3,7 +3,7 @@
 {% block title %}💾 Duomenų eksportas ir importas{% endblock %}
 {% block content %}
 <h1 class="h3 mb-1">{% icon "database" %} Duomenų eksportas ir importas</h1>
-<p class="text-body-secondary mb-4">Daiktų inventorizacijos ir muzikos grupių duomenys.</p>
+<p class="text-body-secondary mb-4">Daiktų inventorizacijos, muzikos grupių ir pasakotojo duomenys.</p>
 
 <div class="row g-4">
   <div class="col-lg-6">
@@ -14,13 +14,14 @@
         <p class="small mb-2">
           Visi jūsų duomenys vienoje paprastoje <strong>SQLite</strong> duomenų bazėje:
           {{ summary.locations }} vietos, {{ summary.items }} daiktai, {{ summary.bands }} grupės,
-          {{ summary.songs }} dainos, {{ summary.albums }} albumai, {{ summary.setlists }} setlistai.
+          {{ summary.songs }} dainos, {{ summary.albums }} albumai, {{ summary.setlists }} setlistai,
+          {{ summary.stories }} istorijos, {{ summary.listeners }} žmonės, {{ summary.tellings }} papasakojimai.
         </p>
         <div class="alert alert-info small py-2">
           Šį failą galima atsidaryti su programa <strong>DB Browser for SQLite</strong> –
           <a href="{{ db_browser_url }}" target="_blank" rel="noopener">atsisiųsti DB Browser for SQLite</a>.
-          Patogiausia pradėti nuo peržiūrų <code>items_overview</code>, <code>setlists_overview</code>
-          ir <code>albums_overview</code>.
+          Patogiausia pradėti nuo peržiūrų <code>items_overview</code>, <code>setlists_overview</code>,
+          <code>albums_overview</code> ir <code>tellings_overview</code>.
         </div>
         <form method="post" action="{% url 'backup:export_db' %}">
           {% csrf_token %}

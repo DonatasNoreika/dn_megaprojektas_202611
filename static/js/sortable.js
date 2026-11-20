@@ -3,13 +3,16 @@
  *
  * Naudojimas:
  *   <div id="x" data-sortable-scope> ...                 – sritis, kuri gauna .reorder-mode
- *     <ul class="sortable-list" hx-post="..." hx-trigger="end" hx-swap="none" hx-include="this">
+ *     <ul class="sortable-list" hx-post="..." hx-trigger="end" hx-swap="none" hx-include="this"
+ *         hx-disinherit="hx-swap hx-include">   ← būtina, kitaip mygtukai sąraše paveldi hx-swap="none"
  *       <li class="sortable-item"><input type="hidden" name="order" value="ID"> ...
  *         <span class="drag-handle">⠿</span>
  *         <span class="reorder-controls"><button data-move="up">↑</button><button data-move="down">↓</button></span>
  *   <button data-sortable-toggle="#x"><span class="when-normal">↕ Keisti</span><span class="when-reorder">✓ Baigti</span></button>
  *
  * Režime .reorder-mode elementai su .reorder-hide paslepiami (CSS).
+ * Nuolatinis režimas: <div data-sortable-scope data-sortable-always class="reorder-mode"> –
+ *   be perjungimo mygtuko; eilutės turi draggable="true", Esc režimo neišjungia.
  * Tempiama tik to paties sąrašo ribose. Pakeitus tvarką, sąrašui iššaukiamas „end“ įvykis -> htmx POST.
  */
 (function () {
@@ -19,6 +22,7 @@
 
   function setMode(scope, on) {
     if (!scope) return;
+    if (!on && scope.hasAttribute("data-sortable-always")) return;
     scope.classList.toggle("reorder-mode", on);
     scope.querySelectorAll(".sortable-item").forEach((li) => (li.draggable = on));
     togglesFor(scope).forEach((btn) => btn.classList.toggle("reorder-on", on));

@@ -61,7 +61,7 @@
     <span class="text-body-secondary small">{{ group.tasks|length }}</span>
   </h2>
   <ul class="list-group shadow-sm mb-3 task-list sortable-list"
-      {% if view != 'done' %}hx-post="{% url 'todo:task_reorder' %}" hx-trigger="end" hx-swap="none" hx-include="this"{% endif %}>
+      {% if view != 'done' %}hx-post="{% url 'todo:task_reorder' %}" hx-trigger="end" hx-swap="none" hx-include="this" hx-disinherit="hx-swap hx-include"{% endif %}>
     {% for task in group.tasks %}
       {% include "todo/partials/task_item.html" %}
     {% endfor %}

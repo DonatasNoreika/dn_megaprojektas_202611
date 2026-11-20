@@ -39,6 +39,13 @@ MODULES = [
         icon="🎸",
         url_name="bands:index",
     ),
+    Module(
+        key="storyteller",
+        name="Pasakotojas",
+        description="Istorijos ir žmonės, kuriems jas nori papasakoti.",
+        icon="📖",
+        url_name="storyteller:index",
+    ),
 ]
 
 MODULES_BY_KEY = {m.key: m for m in MODULES}

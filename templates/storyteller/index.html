@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}📖 Pasakotojas{% endblock %}
+{% block content %}
+<section id="board">
+  {% include "storyteller/partials/board.html" %}
+</section>
+
+<div class="modal fade" id="stModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" id="st-modal-content"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const modalEl = document.getElementById("stModal");
+    const content = document.getElementById("st-modal-content");
+    const loading = '<div class="modal-body text-center py-5"><div class="spinner-border text-secondary" role="status"></div></div>';
+    content.innerHTML = loading;
+    // serveris po sėkmingo išsaugojimo atsiunčia HX-Trigger: st-close-modal
+    document.body.addEventListener("st-close-modal", () => bootstrap.Modal.getOrCreateInstance(modalEl).hide());
+    modalEl.addEventListener("hidden.bs.modal", () => { content.innerHTML = loading; });
+    modalEl.addEventListener("shown.bs.modal", () => content.querySelector("[autofocus]")?.focus());
+    htmx.on("htmx:afterSwap", (e) => {
+      if (e.detail.target === content) content.querySelector("[autofocus]")?.focus();
+    });
+  })();
+</script>
+{% endblock %}

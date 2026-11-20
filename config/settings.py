@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     "inventory",
     "todo",
     "bands",
+    "storyteller",
 ]
 
 MIDDLEWARE = [
@@ -110,7 +111,7 @@ TEMPLATES = [
                 "core.context_processors.modules",
                 "accounts.context_processors.theme",
             ],
-            "builtins": ["core.templatetags.icons"],
+            "builtins": ["core.templatetags.icons", "core.templatetags.assets"],
         },
     },
 ]

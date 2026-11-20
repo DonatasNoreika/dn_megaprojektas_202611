@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from bands.models import AlbumTrack, Band, SetlistSong, Song
 from inventory.models import Item, Location
+from storyteller.models import Listener, Story, Telling
 
 FORMAT_NAME = "megaprojektas"
 FORMAT_VERSION = "1"
@@ -93,6 +94,30 @@ CREATE TABLE setlist_songs (
     position   INTEGER NOT NULL   -- eilės numeris setliste
 );
 
+-- ===== Pasakotojas =====
+CREATE TABLE stories (
+    id         INTEGER PRIMARY KEY,
+    title      TEXT NOT NULL,
+    notes      TEXT,
+    position   INTEGER,
+    created_at TEXT
+);
+
+CREATE TABLE listeners (
+    id       INTEGER PRIMARY KEY,
+    name     TEXT NOT NULL,       -- žmogus, kuriam pasakojama
+    notes    TEXT,
+    position INTEGER
+);
+
+CREATE TABLE tellings (
+    id          INTEGER PRIMARY KEY,
+    story_id    INTEGER NOT NULL REFERENCES stories(id),
+    listener_id INTEGER NOT NULL REFERENCES listeners(id),
+    told_on     TEXT,             -- YYYY-MM-DD, kada papasakota
+    note        TEXT
+);
+
 -- ===== Patogios peržiūros (VIEW) DB Browser'iui =====
 CREATE VIEW items_overview AS
 SELECT i.id, i.name, i.description,
@@ -119,6 +144,13 @@ JOIN albums a ON a.id = t.album_id
 JOIN bands b  ON b.id = a.band_id
 JOIN songs so ON so.id = t.song_id
 ORDER BY b.name, a.year, a.title, t.position;
+
+CREATE VIEW tellings_overview AS
+SELECT s.title AS story, l.name AS listener, t.told_on, t.note
+FROM tellings t
+JOIN stories s   ON s.id = t.story_id
+JOIN listeners l ON l.id = t.listener_id
+ORDER BY s.position, s.id, l.position, l.id;
 """
 
 
@@ -158,6 +190,9 @@ def summary(user):
         "songs": Song.objects.filter(band__owner=user).count(),
         "albums": sum(b.albums.count() for b in Band.objects.filter(owner=user)),
         "setlists": sum(b.setlists.count() for b in Band.objects.filter(owner=user)),
+        "stories": Story.objects.filter(user=user).count(),
+        "listeners": Listener.objects.filter(user=user).count(),
+        "tellings": Telling.objects.filter(story__user=user).count(),
         "file_count": len(files),
         "file_bytes": sum(default_storage.size(n) for n in files),
     }
@@ -231,6 +266,22 @@ def build_sqlite(user, path):
             "INSERT INTO setlist_songs VALUES (?, ?, ?, ?)",
             [(e.pk, e.setlist_id, e.song_id, e.position)
              for e in SetlistSong.objects.filter(setlist__band__in=bands)],
+        )
+
+        # Pasakotojas
+        cur.executemany(
+            "INSERT INTO stories VALUES (?, ?, ?, ?, ?)",
+            [(s.pk, s.title, s.notes, s.position, _dt(s.created_at))
+             for s in Story.objects.filter(user=user)],
+        )
+        cur.executemany(
+            "INSERT INTO listeners VALUES (?, ?, ?, ?)",
+            [(l.pk, l.name, l.notes, l.position) for l in Listener.objects.filter(user=user)],
+        )
+        cur.executemany(
+            "INSERT INTO tellings VALUES (?, ?, ?, ?, ?)",
+            [(t.pk, t.story_id, t.listener_id, t.told_on.isoformat() if t.told_on else None, t.note)
+             for t in Telling.objects.filter(story__user=user)],
         )
         conn.commit()
     finally:

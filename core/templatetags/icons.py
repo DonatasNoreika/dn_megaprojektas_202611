@@ -49,6 +49,7 @@ ICONS = {
     "inventory": ("📦", "bi-box-seam-fill"),
     "todo": ("✅", "bi-check2-square"),
     "bands": ("🎸", "svg:guitar"),
+    "storyteller": ("📖", "bi-book-half"),
     # inventorius
     "box": ("📦", "bi-box-seam"),
     "pin": ("📍", "bi-geo-alt-fill"),

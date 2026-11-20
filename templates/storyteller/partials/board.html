@@ -1,0 +1,153 @@
+{# Visos užklausos šiame bloke paveldi būseną (edit, filter) per hx-vals ir taikinį #board #}
+<div hx-vals='{"edit": "{% if edit %}1{% else %}0{% endif %}", "filter": "{{ filter }}"}' hx-target="#board">
+
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <div class="me-auto">
+      <h1 class="h3 mb-0">{% icon "storyteller" %} Pasakotojas</h1>
+      <div class="small text-body-secondary">
+        {% if edit %}
+          Spausk tuščią langelį – pažymėsi, kad papasakojai šiandien. Spausk pažymėtą – pakeisi datą ar pastabas.
+          Istorijų eiliškumą keisk tempdamas {% icon "grip" %}.
+        {% else %}
+          Paspaudęs pažymėtą langelį pamatysi, kada istoriją papasakojai.
+        {% endif %}
+      </div>
+    </div>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Filtras">
+      {% for key, label in filters.items %}
+        <button type="button" class="btn {% if key == filter %}btn-secondary active{% else %}btn-outline-secondary{% endif %}"
+                hx-get="{% url 'storyteller:index' %}" hx-vals='{"filter": "{{ key }}"}'>{{ label }}</button>
+      {% endfor %}
+    </div>
+    {% if edit %}
+      <button type="button" class="btn btn-primary" hx-get="{% url 'storyteller:index' %}" hx-vals='{"edit": "0"}'>
+        {% icon "check" %} Baigti redaguoti
+      </button>
+    {% else %}
+      <button type="button" class="btn btn-outline-primary" hx-get="{% url 'storyteller:index' %}" hx-vals='{"edit": "1"}'>
+        {% icon "edit" %} Redaguoti
+      </button>
+    {% endif %}
+  </div>
+
+  {% if edit %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <button type="button" class="btn btn-outline-secondary btn-sm"
+              hx-get="{% url 'storyteller:story_create' %}" hx-target="#st-modal-content"
+              data-bs-toggle="modal" data-bs-target="#stModal">{% icon "plus" %} Istorija</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm"
+              hx-get="{% url 'storyteller:listener_create' %}" hx-target="#st-modal-content"
+              data-bs-toggle="modal" data-bs-target="#stModal">{% icon "plus" %} Žmogus</button>
+    </div>
+  {% endif %}
+
+  {% if not total_stories and not listeners %}
+    <div class="card shadow-sm">
+      <div class="card-body text-center py-5">
+        <div class="fs-1 empty-icon mb-2">{% icon "storyteller" %}</div>
+        <h2 class="h5">Sudaryk savo istorijų sąrašą</h2>
+        <p class="text-body-secondary mb-3">Eilutėse – istorijos, stulpeliuose – žmonės, kuriems jas nori papasakoti.</p>
+        {% if not edit %}
+          <button type="button" class="btn btn-primary" hx-get="{% url 'storyteller:index' %}" hx-vals='{"edit": "1"}'>
+            {% icon "edit" %} Pradėti pildyti
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="card shadow-sm{% if edit %} reorder-mode{% endif %}"{% if edit %} id="st-sortable" data-sortable-scope data-sortable-always{% endif %}>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 st-table">
+          <thead>
+            <tr>
+              <th scope="col" class="st-story-col">Istorija</th>
+              {% for l in listeners %}
+                <th scope="col" class="text-center st-person">
+                  {% if edit %}
+                    <button type="button" class="btn btn-link p-0 st-name text-truncate d-block w-100" title="{{ l.name }}"
+                            hx-get="{% url 'storyteller:listener_edit' l.pk %}" hx-target="#st-modal-content"
+                            data-bs-toggle="modal" data-bs-target="#stModal">{{ l.name }}</button>
+                  {% else %}
+                    <span class="text-truncate d-block" title="{{ l.name }}{% if l.notes %} – {{ l.notes }}{% endif %}">{{ l.name }}</span>
+                  {% endif %}
+                </th>
+              {% empty %}
+                <th scope="col" class="text-body-secondary fw-normal small">
+                  {% if edit %}Pridėk žmonių, kuriems nori papasakoti.{% else %}Žmonių dar nėra.{% endif %}
+                </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody{% if edit %} class="sortable-list" hx-post="{% url 'storyteller:story_reorder' %}"
+                 hx-trigger="end" hx-swap="none" hx-include="this"
+                 hx-disinherit="hx-swap hx-include"{% endif %}>
+                 {# hx-disinherit: kad mygtukai eilutėse nepaveldėtų hx-swap="none" (modal'ai ir žymėjimas) #}
+            {% for row in rows %}
+              {% with s=row.story %}
+              <tr id="story-{{ s.pk }}" class="{% if edit %}sortable-item {% endif %}{% if row.complete %}st-complete{% endif %}"{% if edit %} draggable="true"{% endif %}>
+                <th scope="row" class="st-story-col fw-normal">
+                  {% if edit %}
+                    <div class="d-flex align-items-center gap-2">
+                      <input type="hidden" name="order" value="{{ s.pk }}">
+                      <span class="drag-handle text-body-secondary" title="Tempk, kad pakeistum eiliškumą">{% icon "grip" %}</span>
+                      <button type="button" class="btn btn-link p-0 text-start st-name flex-grow-1"
+                              hx-get="{% url 'storyteller:story_edit' s.pk %}" hx-target="#st-modal-content"
+                              data-bs-toggle="modal" data-bs-target="#stModal">{{ s.title }}</button>
+                      <span class="reorder-controls gap-1 d-lg-none">
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-move="up" title="Aukštyn">{% icon "up" %}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-move="down" title="Žemyn">{% icon "down" %}</button>
+                      </span>
+                    </div>
+                  {% else %}
+                    <div class="fw-medium">{{ s.title }}</div>
+                    {% if s.notes %}<div class="small text-body-secondary">{{ s.notes|truncatewords:12 }}</div>{% endif %}
+                  {% endif %}
+                </th>
+                {% for c in row.cells %}
+                  <td class="text-center st-cell">
+                    {% if c.telling %}
+                      <button type="button" class="st-bubble st-told"
+                              title="{{ c.listener.name }}: papasakota {{ c.telling.told_on|date:'Y-m-d' }}"
+                              aria-label="{{ c.listener.name }}: papasakota {{ c.telling.told_on|date:'Y-m-d' }}"
+                              hx-get="{% url 'storyteller:telling' s.pk c.listener.pk %}" hx-target="#st-modal-content"
+                              data-bs-toggle="modal" data-bs-target="#stModal">{% icon "check" %}</button>
+                    {% elif edit %}
+                      <button type="button" class="st-bubble st-empty"
+                              title="Pažymėti: papasakota {{ c.listener.name }}"
+                              aria-label="Pažymėti: papasakota {{ c.listener.name }}"
+                              hx-post="{% url 'storyteller:telling_mark' s.pk c.listener.pk %}"></button>
+                    {% else %}
+                      <span class="st-bubble st-empty st-readonly" title="{{ c.listener.name }}: dar nepapasakota"></span>
+                    {% endif %}
+                  </td>
+                {% empty %}
+                  <td></td>
+                {% endfor %}
+              </tr>
+              {% endwith %}
+            {% empty %}
+              <tr>
+                <td colspan="{{ colspan }}" class="text-center text-body-secondary py-4">
+                  {% if total_stories %}
+                    {% icon "party" %} Visos istorijos papasakotos visiems!
+                  {% elif edit %}
+                    Pridėk pirmą istoriją.
+                  {% else %}
+                    Istorijų dar nėra.
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% if hidden_count %}
+      <div class="small text-body-secondary mt-2">
+        Paslėpta istorijų, kurias jau papasakojai visiems: {{ hidden_count }}.
+        <button type="button" class="btn btn-link btn-sm p-0 align-baseline"
+                hx-get="{% url 'storyteller:index' %}" hx-vals='{"filter": "all"}'>Rodyti visas</button>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>

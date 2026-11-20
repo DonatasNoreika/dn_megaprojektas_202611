@@ -35,7 +35,7 @@
 
 {% if entries %}
 <ol class="list-group list-group-numbered shadow-sm setlist sortable-list"
-    hx-post="{% url 'bands:setlist_reorder' band.pk setlist.pk %}" hx-trigger="end" hx-swap="none" hx-include="this">
+    hx-post="{% url 'bands:setlist_reorder' band.pk setlist.pk %}" hx-trigger="end" hx-swap="none" hx-include="this" hx-disinherit="hx-swap hx-include">
   {% for e in entries %}
     {% with song=e.song %}
     <li class="list-group-item d-flex align-items-center gap-2 sortable-item" id="entry-{{ e.pk }}">

@@ -64,7 +64,8 @@ def _run_import(request, form):
     messages.success(
         request,
         f"Importuota: {s['locations']} vietų, {s['items']} daiktų, {s['bands']} grupių, "
-        f"{s['songs']} dainų, {s['albums']} albumų, {s['setlists']} setlistų, {s['files']} failų.",
+        f"{s['songs']} dainų, {s['albums']} albumų, {s['setlists']} setlistų, "
+        f"{s['stories']} istorijų, {s['listeners']} žmonių, {s['tellings']} papasakojimų, {s['files']} failų.",
     )
     for original, new in importer.renamed_bands:
         messages.info(request, f"Grupė „{original}“ jau buvo, todėl importuota kaip „{new}“.")

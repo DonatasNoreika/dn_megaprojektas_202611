@@ -70,3 +70,33 @@ body.has-player { padding-bottom: 5rem; }
 .item-row-thumb { width: 3rem; height: 3rem; object-fit: cover; border-radius: .5rem; }
 .item-row-thumb-empty { display: inline-grid; place-items: center; background: var(--bs-tertiary-bg); font-size: 1.3rem; }
 .item-row-meta { line-height: 1.35; }
+
+/* Pasakotojas */
+.st-table th, .st-table td { white-space: nowrap; }
+.st-table > :not(caption) > * > td,
+.st-table > :not(caption) > * > th.st-person { padding: .3rem .3rem; }
+.st-table .st-story-col {
+  position: sticky; left: 0; z-index: 1; min-width: 12rem;
+  white-space: normal; background: var(--bs-body-bg);
+}
+.st-table .st-person { font-size: .9rem; }
+/* visi žmonių stulpeliai vienodo pločio – langeliai lygiais tarpais; laisvą vietą pasiima istorijos stulpelis */
+.st-table th.st-person, .st-table td.st-cell { width: 5.5rem; min-width: 5.5rem; max-width: 5.5rem; }
+.st-table .st-name { text-decoration: none; font-weight: 500; }
+.st-table .st-name:hover { text-decoration: underline; }
+.st-bubble {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  width: 1.75rem; height: 1.75rem; padding: 0; border-radius: .4rem;
+  border: 2px solid rgba(var(--bs-emphasis-color-rgb), .35); background: var(--bs-body-bg);
+  color: inherit; font-size: .95rem; line-height: 1;
+  transition: background-color .15s, border-color .15s, transform .1s;
+}
+button.st-bubble { cursor: pointer; }
+button.st-bubble:hover { transform: scale(1.1); }
+.st-bubble.st-told { background: var(--bs-success); border-color: var(--bs-success); color: #fff; }
+button.st-bubble.st-empty:hover { border-color: var(--bs-success); background: rgba(var(--bs-success-rgb), .15); }
+.st-bubble.st-readonly { cursor: default; }
+.st-complete .st-story-col { color: var(--bs-secondary-color); }
+.reorder-mode .st-table .sortable-list { outline: none !important; }
+.reorder-mode .st-table .sortable-item { user-select: auto; }
+.st-table .sortable-item.dragging > * { background: var(--bs-tertiary-bg); }

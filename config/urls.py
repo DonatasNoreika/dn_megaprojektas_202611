@@ -10,6 +10,7 @@ urlpatterns = [
     path("inventorius/", include("inventory.urls")),
     path("todo/", include("todo.urls")),
     path("grupes/", include("bands.urls")),
+    path("pasakotojas/", include("storyteller.urls")),
     path("duomenys/", include("backup.urls")),
     path("", include("core.urls")),
 ]
