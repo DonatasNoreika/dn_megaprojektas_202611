@@ -39,6 +39,10 @@ def get_profile(user):
 
 
 def get_theme(user):
+    """Neprisijungusiems (prisijungimo, registracijos, pradžios puslapiai) – tamsus režimas;
+    prisijungusiems – pagal profilį (numatytai šviesus)."""
+    if not user or not user.is_authenticated:
+        return Profile.THEME_DARK
     profile = get_profile(user)
     return profile.theme if profile else Profile.THEME_LIGHT
 

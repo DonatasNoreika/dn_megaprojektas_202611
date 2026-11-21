@@ -1,10 +1,11 @@
-from .models import Profile, get_profile
+from .models import Profile, get_profile, get_theme
 
 
 def theme(request):
-    profile = get_profile(getattr(request, "user", None))
+    user = getattr(request, "user", None)
+    profile = get_profile(user)
     return {
-        "theme": profile.theme if profile else Profile.THEME_LIGHT,
+        "theme": get_theme(user),
         "ui_style": profile.ui_style if profile else Profile.STYLE_CLASSIC,
         "ui_styles": Profile.STYLES,
     }
