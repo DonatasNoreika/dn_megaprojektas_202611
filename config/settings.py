@@ -146,6 +146,9 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 # Čia `python manage.py collectstatic` surenka visus statinius failus serveriui
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Atsarginis /static/ ir /media/ atidavimas per Django, kai DEBUG išjungtas, o serveris
+# (PythonAnywhere „Static files“) jų neatiduoda. Išjungti: DJANGO_SERVE_FILES_FALLBACK=0
+SERVE_FILES_FALLBACK = env_bool("DJANGO_SERVE_FILES_FALLBACK", default=True)
 
 # Įkelti failai (nuotraukos)
 MEDIA_URL = "media/"
