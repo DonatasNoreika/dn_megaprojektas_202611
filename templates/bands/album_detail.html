@@ -8,13 +8,17 @@
     {% if album.description %}<p class="mb-0">{{ album.description|linebreaksbr }}</p>{% endif %}
   </div>
   <div class="d-flex flex-wrap gap-2 d-print-none">
+    {% if band.can_edit %}
     <button type="button" class="btn btn-outline-secondary" data-sortable-toggle="#album-tracks">
       <span class="when-normal">{% icon "reorder" %} Keisti eiliškumą</span><span class="when-reorder">{% icon "check" %} Baigti</span>
     </button>
+    {% endif %}
     <button type="button" class="btn btn-outline-secondary btn-icon" onclick="window.print()">{% icon "print" %}</button>
+    {% if band.can_edit %}
     <a href="{% url 'bands:album_edit' band.pk album.pk %}" class="btn btn-outline-secondary btn-icon">{% icon "edit" %}</a>
     <button class="btn btn-outline-danger btn-icon" hx-post="{% url 'bands:album_delete' band.pk album.pk %}"
             hx-confirm="Ištrinti albumą „{{ album.title }}“? Pačios dainos liks.">{% icon "trash" %}</button>
+    {% endif %}
   </div>
 </div>
 

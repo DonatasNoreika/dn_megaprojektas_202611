@@ -3,6 +3,7 @@
   Tempkite dainas pele (arba {% icon "up" %} {% icon "down" %}) – tvarka išsaugoma automatiškai. Baigę spauskite „Baigti“ arba Esc.
 </div>
 
+{% if band.can_edit %}
 <div class="card card-body shadow-sm mb-3 reorder-hide d-print-none">
   {% if available_songs %}
     <form class="d-flex flex-wrap gap-2" method="post"
@@ -24,6 +25,7 @@
     </div>
   {% endif %}
 </div>
+{% endif %}
 
 <div class="d-flex justify-content-between small text-body-secondary mb-2">
   <span>{{ entries|length }} dain.</span>
@@ -56,8 +58,10 @@
                   hx-get="{% url 'bands:song_lyrics' band.pk song.pk %}" hx-target="#lyrics-content"
                   data-bs-toggle="modal" data-bs-target="#lyricsModal">{% icon "lyrics" %}</button>
         {% endif %}
+        {% if band.can_edit %}
         <button type="button" class="btn btn-sm btn-outline-danger btn-icon" title="Išimti iš setlisto"
                 hx-post="{% url 'bands:setlist_remove_song' band.pk setlist.pk e.pk %}" hx-target="#setlist-songs">{% icon "x" %}</button>
+        {% endif %}
       </div>
       <div class="reorder-controls gap-1 d-print-none">
         <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-move="up">{% icon "up" %}</button>

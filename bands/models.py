@@ -28,6 +28,33 @@ class Band(models.Model):
     def __str__(self):
         return self.name
 
+    @classmethod
+    def visible_to(cls, user):
+        """Grupės, kurias vartotojas gali matyti: savo (administratorius) ir tos, kuriose yra narys."""
+        return cls.objects.filter(models.Q(owner=user) | models.Q(members__user=user)).distinct()
+
+
+class BandMember(models.Model):
+    """Grupės narys: mato visą grupės informaciją, bet negali jos keisti.
+    Redaguoti gali tik grupės kūrėjas (Band.owner) – administratorius."""
+
+    band = models.ForeignKey(Band, on_delete=models.CASCADE, related_name="members")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="band_memberships"
+    )
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["user__username"]
+        verbose_name = "Grupės narys"
+        verbose_name_plural = "Grupės nariai"
+        constraints = [
+            models.UniqueConstraint(fields=["band", "user"], name="unique_band_member"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} @ {self.band}"
+
 
 class Album(models.Model):
     band = models.ForeignKey(Band, on_delete=models.CASCADE, related_name="albums")

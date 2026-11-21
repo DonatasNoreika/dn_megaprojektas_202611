@@ -1,0 +1,56 @@
+{% extends "bands/band_base.html" %}
+{% block title %}Nariai – {{ band.name }}{% endblock %}
+{% block band_content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h2 class="h4 mb-3">Grupės nariai</h2>
+    <div class="list-group shadow-sm">
+      <div class="list-group-item d-flex align-items-center gap-3">
+        <span class="icon-tile icon-tile-sm flex-shrink-0">{% icon "user" %}</span>
+        <div class="flex-grow-1 fw-semibold">{{ band.owner.username }}{% if band.owner_id == user.pk %} <span class="text-body-secondary fw-normal">(jūs)</span>{% endif %}</div>
+        <span class="badge text-bg-primary">Administratorius</span>
+      </div>
+      {% for m in members %}
+        <div class="list-group-item d-flex align-items-center gap-3">
+          <span class="icon-tile icon-tile-sm flex-shrink-0">{% icon "user" %}</span>
+          <div class="flex-grow-1 min-w-0">
+            <div class="fw-semibold text-truncate">{{ m.user.username }}{% if m.user_id == user.pk %} <span class="text-body-secondary fw-normal">(jūs)</span>{% endif %}</div>
+            <div class="small text-body-secondary">Narys nuo {{ m.added_at|date:"Y-m-d" }} · tik peržiūra</div>
+          </div>
+          {% if band.can_edit %}
+            <form method="post" action="{% url 'bands:band_member_remove' band.pk m.pk %}"
+                  onsubmit="return confirm('Pašalinti {{ m.user.username|escapejs }} iš grupės?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">{% icon "x" %} Pašalinti</button>
+            </form>
+          {% elif m.user_id == user.pk %}
+            <form method="post" action="{% url 'bands:band_member_remove' band.pk m.pk %}"
+                  onsubmit="return confirm('Išeiti iš grupės „{{ band.name|escapejs }}“?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-secondary">{% icon "logout" %} Išeiti iš grupės</button>
+            </form>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="list-group-item small text-body-secondary">Kitų narių dar nėra.</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% if band.can_edit %}
+    <div class="col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-header fw-semibold">{% icon "plus" %} Pridėti narį</div>
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "partials/form_fields.html" %}
+            <p class="small text-body-secondary">Narys matys visas grupės dainas, tekstus, albumus ir setlistus, bet negalės jų keisti.
+              Jis turi būti įsijungęs muzikos grupių modulį.</p>
+            <button type="submit" class="btn btn-primary w-100">Pridėti</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

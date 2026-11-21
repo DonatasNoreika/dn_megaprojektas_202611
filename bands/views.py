@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.core.files.storage import default_storage
 from django.db.models import Count, Max, Sum
 from django.http import HttpResponse
@@ -10,8 +11,8 @@ from django.views.decorators.http import require_POST
 from accounts.models import view_mode
 from core.decorators import module_required
 
-from .forms import AlbumForm, BandForm, SetlistForm, SongForm
-from .models import Album, AlbumTrack, Band, Setlist, SetlistSong, Song
+from .forms import AlbumForm, BandForm, BandMemberForm, SetlistForm, SongForm
+from .models import Album, AlbumTrack, Band, BandMember, Setlist, SetlistSong, Song
 
 MODULE = "bands"
 
@@ -33,16 +34,24 @@ def _redirect(request, url):
     return redirect(url)
 
 
-def _band(request, band_id):
-    # Vėliau čia bus galima leisti prieigą ir grupės nariams
-    return get_object_or_404(Band, pk=band_id, owner=request.user)
+def _band(request, band_id, edit=False):
+    """Grupė, kurią vartotojas gali matyti (savo arba kurioje yra narys).
+
+    edit=True – tik grupės administratoriui (kūrėjui); nariui – 403.
+    band.can_edit naudojamas šablonuose redagavimo mygtukams rodyti.
+    """
+    band = get_object_or_404(Band.visible_to(request.user), pk=band_id)
+    band.can_edit = band.owner_id == request.user.pk
+    if edit and not band.can_edit:
+        raise PermissionDenied("Grupę redaguoti gali tik jos administratorius.")
+    return band
 
 
 def _ctx(request, band, tab, **extra):
     ctx = {
         "band": band,
         "tab": tab,
-        "all_bands": Band.objects.filter(owner=request.user),
+        "all_bands": Band.visible_to(request.user),
     }
     ctx.update(extra)
     return ctx
@@ -73,11 +82,16 @@ def index(request):
             band.save()
             messages.success(request, f"Grupė „{band.name}“ sukurta.")
             return redirect("bands:setlist_list", band_id=band.pk)
+    member_bands = Band.objects.filter(members__user=request.user).select_related("owner").annotate(
+        song_count=Count("songs", distinct=True),
+        setlist_count=Count("setlists", distinct=True),
+    )
     return render(
         request,
         "bands/index.html",
         {
             "bands": bands,
+            "member_bands": member_bands,
             "form": form,
             "display": view_mode(request, "bands"),
             "view_modes": [("grid", "Blokeliai", "view-grid"), ("list", "Sąrašas", "view-list")],
@@ -92,7 +106,7 @@ def band_detail(request, band_id):
 
 @module_required(MODULE)
 def band_edit(request, band_id):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     form = BandForm(request.POST or None, instance=band, owner=request.user)
     if request.method == "POST" and form.is_valid():
         form.save()
@@ -106,7 +120,7 @@ def band_edit(request, band_id):
 @module_required(MODULE)
 @require_POST
 def band_delete(request, band_id):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     name = band.name
     band.delete()
     messages.success(request, f"Grupė „{name}“ ištrinta.")
@@ -185,7 +199,7 @@ def setlist_detail(request, band_id, pk):
 
 @module_required(MODULE)
 def setlist_create(request, band_id):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     if request.method == "POST":
         form = SetlistForm(request.POST, band=band)
         if form.is_valid():
@@ -210,7 +224,7 @@ def setlist_create(request, band_id):
 
 @module_required(MODULE)
 def setlist_edit(request, band_id, pk):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     setlist = get_object_or_404(Setlist, pk=pk, band=band)
     form = SetlistForm(request.POST or None, instance=setlist, band=band)
     if request.method == "POST" and form.is_valid():
@@ -229,7 +243,7 @@ def setlist_edit(request, band_id, pk):
 @module_required(MODULE)
 @require_POST
 def setlist_delete(request, band_id, pk):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     setlist = get_object_or_404(Setlist, pk=pk, band=band)
     name = setlist.name
     setlist.delete()
@@ -240,7 +254,7 @@ def setlist_delete(request, band_id, pk):
 @module_required(MODULE)
 @require_POST
 def setlist_add_song(request, band_id, pk):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     setlist = get_object_or_404(Setlist, pk=pk, band=band)
     song_id = request.POST.get("song", "")
     if song_id.isdigit():
@@ -256,7 +270,7 @@ def setlist_add_song(request, band_id, pk):
 @module_required(MODULE)
 @require_POST
 def setlist_remove_song(request, band_id, pk, entry_id):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     setlist = get_object_or_404(Setlist, pk=pk, band=band)
     setlist.entries.filter(pk=entry_id).delete()
     if _is_htmx(request):
@@ -267,7 +281,7 @@ def setlist_remove_song(request, band_id, pk, entry_id):
 @module_required(MODULE)
 @require_POST
 def setlist_reorder(request, band_id, pk):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     setlist = get_object_or_404(Setlist, pk=pk, band=band)
     ids = [int(x) for x in request.POST.getlist("order") if x.isdigit()]
     entries = {e.pk: e for e in setlist.entries.filter(pk__in=ids)}
@@ -330,7 +344,7 @@ def _save_song(request, form, band, old_audio=""):
 
 @module_required(MODULE)
 def song_create(request, band_id):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     setlist = album = None
     setlist_id = request.GET.get("setlist", "")
     if setlist_id.isdigit():
@@ -371,7 +385,7 @@ def song_create(request, band_id):
 
 @module_required(MODULE)
 def song_edit(request, band_id, pk):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     song = get_object_or_404(Song, pk=pk, band=band)
     if request.method == "POST":
         old_audio = song.audio.name
@@ -399,7 +413,7 @@ def song_edit(request, band_id, pk):
 @module_required(MODULE)
 @require_POST
 def song_delete(request, band_id, pk):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     song = get_object_or_404(Song, pk=pk, band=band)
     title = song.title
     song.delete()  # garso failą ištrina post_delete signalas
@@ -442,7 +456,7 @@ def album_detail(request, band_id, pk):
 @module_required(MODULE)
 @require_POST
 def album_add_song(request, band_id, pk):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     album = get_object_or_404(Album, pk=pk, band=band)
     song_id = request.POST.get("song", "")
     if song_id.isdigit():
@@ -458,7 +472,7 @@ def album_add_song(request, band_id, pk):
 @module_required(MODULE)
 @require_POST
 def album_remove_song(request, band_id, pk, track_id):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     album = get_object_or_404(Album, pk=pk, band=band)
     album.tracks.filter(pk=track_id).delete()
     if _is_htmx(request):
@@ -469,7 +483,7 @@ def album_remove_song(request, band_id, pk, track_id):
 @module_required(MODULE)
 @require_POST
 def album_reorder(request, band_id, pk):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     album = get_object_or_404(Album, pk=pk, band=band)
     ids = [int(x) for x in request.POST.getlist("order") if x.isdigit()]
     tracks = {t.pk: t for t in album.tracks.filter(pk__in=ids)}
@@ -485,7 +499,7 @@ def album_reorder(request, band_id, pk):
 
 @module_required(MODULE)
 def album_create(request, band_id):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     form = AlbumForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         album = form.save(commit=False)
@@ -499,7 +513,7 @@ def album_create(request, band_id):
 
 @module_required(MODULE)
 def album_edit(request, band_id, pk):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     album = get_object_or_404(Album, pk=pk, band=band)
     form = AlbumForm(request.POST or None, instance=album)
     if request.method == "POST" and form.is_valid():
@@ -518,9 +532,42 @@ def album_edit(request, band_id, pk):
 @module_required(MODULE)
 @require_POST
 def album_delete(request, band_id, pk):
-    band = _band(request, band_id)
+    band = _band(request, band_id, edit=True)
     album = get_object_or_404(Album, pk=pk, band=band)
     title = album.title
     album.delete()
     messages.success(request, f"Albumas „{title}“ ištrintas (dainos ir setlistai liko).")
     return _redirect(request, reverse("bands:album_list", args=[band.pk]))
+
+
+# ---------- nariai ----------
+
+@module_required(MODULE)
+def band_members(request, band_id):
+    band = _band(request, band_id)
+    form = BandMemberForm(band=band) if band.can_edit else None
+    if request.method == "POST":
+        band = _band(request, band_id, edit=True)
+        form = BandMemberForm(request.POST, band=band)
+        if form.is_valid():
+            BandMember.objects.create(band=band, user=form.member)
+            messages.success(request, f"{form.member.get_username()} pridėtas prie grupės „{band.name}“.")
+            return redirect("bands:band_members", band_id=band.pk)
+    members = band.members.select_related("user")
+    return render(request, "bands/members.html", _ctx(request, band, "members", members=members, form=form))
+
+
+@module_required(MODULE)
+@require_POST
+def band_member_remove(request, band_id, pk):
+    band = _band(request, band_id)
+    member = get_object_or_404(BandMember, pk=pk, band=band)
+    if band.can_edit:
+        member.delete()
+        messages.success(request, f"{member.user.get_username()} pašalintas iš grupės.")
+        return redirect("bands:band_members", band_id=band.pk)
+    if member.user_id == request.user.pk:  # narys pats išeina iš grupės
+        member.delete()
+        messages.info(request, f"Išėjote iš grupės „{band.name}“.")
+        return redirect("bands:index")
+    raise PermissionDenied("Narius šalinti gali tik grupės administratorius.")

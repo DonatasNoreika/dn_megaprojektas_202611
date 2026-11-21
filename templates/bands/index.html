@@ -41,10 +41,27 @@
         {% endfor %}
       </div>
       {% endif %}
-    {% else %}
+    {% elif not member_bands %}
       <div class="text-center text-body-secondary py-5 border rounded-3 bg-body">
         <div class="fs-1 empty-icon">{% icon "notes" %}</div>
         Dar neturite grupės. Sukurkite pirmąją {% icon "arrow-right" %}
+      </div>
+    {% endif %}
+
+    {% if member_bands %}
+      <h2 class="h6 text-uppercase text-body-secondary small mt-4 mb-3">Grupės, kuriose esate narys</h2>
+      <div class="list-group shadow-sm">
+        {% for b in member_bands %}
+          <a href="{% url 'bands:setlist_list' b.pk %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2">
+            <span class="icon-tile icon-tile-sm flex-shrink-0">{% icon "guitar" %}</span>
+            <div class="flex-grow-1 min-w-0">
+              <div class="fw-semibold text-truncate">{{ b.name }}</div>
+              <div class="small text-body-secondary text-truncate">Administratorius: {{ b.owner.username }} · tik peržiūra</div>
+            </div>
+            <span class="small text-body-secondary text-nowrap d-none d-sm-inline">{% icon "note" %} {{ b.song_count }} · {% icon "setlist" %} {{ b.setlist_count }}</span>
+            <span class="text-body-tertiary">{% icon "chevron" %}</span>
+          </a>
+        {% endfor %}
       </div>
     {% endif %}
   </div>

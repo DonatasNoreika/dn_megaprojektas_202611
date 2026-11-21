@@ -15,10 +15,14 @@
       <li><a class="dropdown-item" href="{% url 'bands:index' %}">Visos grupės / nauja grupė</a></li>
     </ul>
   </div>
-  <div class="ms-auto d-flex gap-2">
-    <a href="{% url 'bands:band_edit' band.pk %}" class="btn btn-sm btn-outline-secondary">{% icon "edit" %} Grupė</a>
-    <button class="btn btn-sm btn-outline-danger btn-icon" hx-post="{% url 'bands:band_delete' band.pk %}"
-            hx-confirm="Ištrinti grupę „{{ band.name }}“ su VISOMIS dainomis, albumais ir setlistais?">{% icon "trash" %}</button>
+  <div class="ms-auto d-flex align-items-center gap-2">
+    {% if band.can_edit %}
+      <a href="{% url 'bands:band_edit' band.pk %}" class="btn btn-sm btn-outline-secondary">{% icon "edit" %} Grupė</a>
+      <button class="btn btn-sm btn-outline-danger btn-icon" hx-post="{% url 'bands:band_delete' band.pk %}"
+              hx-confirm="Ištrinti grupę „{{ band.name }}“ su VISOMIS dainomis, albumais ir setlistais?">{% icon "trash" %}</button>
+    {% else %}
+      <span class="badge text-bg-secondary" title="Grupės administratorius: {{ band.owner.username }}">{% icon "eye" %} Narys – tik peržiūra</span>
+    {% endif %}
   </div>
 </div>
 
@@ -26,6 +30,7 @@
   <li class="nav-item"><a class="nav-link {% if tab == 'setlists' %}active{% endif %}" href="{% url 'bands:setlist_list' band.pk %}">{% icon "setlist" %} Setlistai</a></li>
   <li class="nav-item"><a class="nav-link {% if tab == 'songs' %}active{% endif %}" href="{% url 'bands:song_list' band.pk %}">{% icon "note" %} Dainos</a></li>
   <li class="nav-item"><a class="nav-link {% if tab == 'albums' %}active{% endif %}" href="{% url 'bands:album_list' band.pk %}">{% icon "disc" %} Albumai</a></li>
+  <li class="nav-item"><a class="nav-link {% if tab == 'members' %}active{% endif %}" href="{% url 'bands:band_members' band.pk %}">{% icon "all" %} Nariai</a></li>
 </ul>
 
 {% block band_content %}{% endblock %}

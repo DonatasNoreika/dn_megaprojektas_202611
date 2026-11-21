@@ -6,9 +6,9 @@
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
   {% include "bands/partials/starter_badge.html" %}
   <h2 class="h3 mb-0 flex-grow-1">{{ song.title }}</h2>
-  <a href="{% url 'bands:song_edit' band.pk song.pk %}" class="btn btn-primary">{% icon "edit" %} Redaguoti</a>
+  {% if band.can_edit %}<a href="{% url 'bands:song_edit' band.pk song.pk %}" class="btn btn-primary">{% icon "edit" %} Redaguoti</a>
   <button class="btn btn-outline-danger btn-icon" hx-post="{% url 'bands:song_delete' band.pk song.pk %}"
-          hx-confirm="Ištrinti dainą „{{ song.title }}“? Ji bus išimta ir iš visų setlistų.">{% icon "trash" %}</button>
+          hx-confirm="Ištrinti dainą „{{ song.title }}“? Ji bus išimta ir iš visų setlistų.">{% icon "trash" %}</button>{% endif %}
 </div>
 
 <div class="row g-4">

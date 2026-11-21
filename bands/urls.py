@@ -9,6 +9,8 @@ urlpatterns = [
     path("<int:band_id>/", views.band_detail, name="band_detail"),
     path("<int:band_id>/redaguoti/", views.band_edit, name="band_edit"),
     path("<int:band_id>/trinti/", views.band_delete, name="band_delete"),
+    path("<int:band_id>/nariai/", views.band_members, name="band_members"),
+    path("<int:band_id>/nariai/<int:pk>/salinti/", views.band_member_remove, name="band_member_remove"),
     # setlistai
     path("<int:band_id>/setlistai/", views.setlist_list, name="setlist_list"),
     path("<int:band_id>/setlistai/naujas/", views.setlist_create, name="setlist_create"),

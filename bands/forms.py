@@ -116,3 +116,38 @@ class SongForm(BootstrapFormMixin, forms.ModelForm):
         if commit:
             song.save()
         return song
+
+
+class BandMemberForm(BootstrapFormMixin, forms.Form):
+    """Naujas grupės narys – nurodomas tiksliu vartotojo vardu."""
+
+    username = forms.CharField(
+        label="Vartotojo vardas",
+        max_length=150,
+        widget=forms.TextInput(attrs={
+            "autocomplete": "off", "autocapitalize": "none", "spellcheck": "false",
+            "placeholder": "Tikslus vartotojo vardas",
+        }),
+    )
+
+    def __init__(self, *args, band=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.band = band
+        self.member = None
+
+    def clean_username(self):
+        from django.contrib.auth import get_user_model
+        from core.modules import enabled_keys
+
+        name = self.cleaned_data["username"].strip()
+        user = get_user_model().objects.filter(username__iexact=name, is_active=True).first()
+        if user is None:
+            raise forms.ValidationError(f"Vartotojas „{name}“ nerastas. Patikrinkite vardą.")
+        if user.pk == self.band.owner_id:
+            raise forms.ValidationError("Jūs esate šios grupės administratorius.")
+        if self.band.members.filter(user=user).exists():
+            raise forms.ValidationError("Šis vartotojas jau yra grupės narys.")
+        if "bands" not in enabled_keys(user):
+            raise forms.ValidationError("Šis vartotojas nėra įsijungęs muzikos grupių modulio.")
+        self.member = user
+        return user.get_username()

@@ -34,6 +34,7 @@ ICONS = {
     "upload": ("⬆️", "bi-cloud-arrow-up-fill"),
     "print": ("🖨️", "bi-printer"),
     "x": ("✕", "bi-x-lg"),
+    "eye": ("👁️", "bi-eye"),
     "party": ("🎉", "bi-stars"),
     "empty": ("📭", "bi-inbox"),
     "calendar": ("📅", "bi-calendar-event"),

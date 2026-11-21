@@ -6,7 +6,7 @@
          placeholder="🔍 Ieškoti dainos…"
          hx-get="{% url 'bands:song_list' band.pk %}" hx-trigger="input changed delay:300ms, search"
          hx-target="#song-table" hx-push-url="true">
-  <a href="{% url 'bands:song_create' band.pk %}" class="btn btn-primary ms-auto">{% icon "plus" %} Nauja daina</a>
+  {% if band.can_edit %}<a href="{% url 'bands:song_create' band.pk %}" class="btn btn-primary ms-auto">{% icon "plus" %} Nauja daina</a>{% endif %}
 </div>
 <div id="song-table">
   {% include "bands/partials/song_table.html" %}

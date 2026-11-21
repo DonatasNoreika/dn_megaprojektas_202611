@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Album, AlbumTrack, Band, Setlist, SetlistSong, Song
+from .models import Album, AlbumTrack, Band, Setlist, SetlistSong, Song, BandMember
 
 
 class SetlistSongInline(admin.TabularInline):
@@ -36,3 +36,9 @@ class SetlistAdmin(admin.ModelAdmin):
     list_display = ("name", "band", "kind", "date", "venue")
     list_filter = ("kind", "band")
     inlines = [SetlistSongInline]
+
+
+@admin.register(BandMember)
+class BandMemberAdmin(admin.ModelAdmin):
+    list_display = ("band", "user", "added_at")
+    search_fields = ("band__name", "user__username")
