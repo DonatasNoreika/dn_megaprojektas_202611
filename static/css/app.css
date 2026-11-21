@@ -74,14 +74,20 @@ body.has-player { padding-bottom: 5rem; }
 /* Pasakotojas */
 .st-table th, .st-table td { white-space: nowrap; }
 .st-table > :not(caption) > * > td,
-.st-table > :not(caption) > * > th.st-person { padding: .3rem .3rem; }
+.st-table > :not(caption) > * > th.st-person { padding: .3rem .15rem; }
 .st-table .st-story-col {
   position: sticky; left: 0; z-index: 1; min-width: 12rem;
   white-space: normal; background: var(--bs-body-bg);
 }
 .st-table .st-person { font-size: .9rem; }
-/* visi žmonių stulpeliai vienodo pločio – langeliai lygiais tarpais; laisvą vietą pasiima istorijos stulpelis */
-.st-table th.st-person, .st-table td.st-cell { width: 5.5rem; min-width: 5.5rem; max-width: 5.5rem; }
+/* visi žmonių stulpeliai vienodo (siauro) pločio – langeliai lygiais tarpais; laisvą vietą pasiima istorijos stulpelis */
+.st-table th.st-person, .st-table td.st-cell { width: 2.25rem; min-width: 2.25rem; max-width: 2.25rem; }
+.st-table thead th { vertical-align: bottom; }
+/* vardai vertikaliai, skaitomi iš apačios į viršų; per ilgi trumpinami „…“ */
+.st-table .st-vname {
+  display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg);
+  max-height: 9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
+}
 .st-table .st-name { text-decoration: none; font-weight: 500; }
 .st-table .st-name:hover { text-decoration: underline; }
 .st-bubble {

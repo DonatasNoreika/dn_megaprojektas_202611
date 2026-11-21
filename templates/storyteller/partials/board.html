@@ -64,11 +64,11 @@
               {% for l in listeners %}
                 <th scope="col" class="text-center st-person">
                   {% if edit %}
-                    <button type="button" class="btn btn-link p-0 st-name text-truncate d-block w-100" title="{{ l.name }}"
+                    <button type="button" class="btn btn-link p-0 st-name st-vname" title="{{ l.name }}"
                             hx-get="{% url 'storyteller:listener_edit' l.pk %}" hx-target="#st-modal-content"
                             data-bs-toggle="modal" data-bs-target="#stModal">{{ l.name }}</button>
                   {% else %}
-                    <span class="text-truncate d-block" title="{{ l.name }}{% if l.notes %} – {{ l.notes }}{% endif %}">{{ l.name }}</span>
+                    <span class="st-vname" title="{{ l.name }}{% if l.notes %} – {{ l.notes }}{% endif %}">{{ l.name }}</span>
                   {% endif %}
                 </th>
               {% empty %}
