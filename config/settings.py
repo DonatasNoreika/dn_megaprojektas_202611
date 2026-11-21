@@ -122,6 +122,11 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
+        "OPTIONS": {
+            # PythonAnywhere: SQLite failas tinklo diske, rašymas kartais lėtas.
+            "timeout": 20,                    # laukti užrakto iki 20 s (numatytai 5 s)
+            "transaction_mode": "IMMEDIATE",  # rašymo transakcija užsirakina iš karto – mažiau „database is locked“
+        },
     }
 }
 

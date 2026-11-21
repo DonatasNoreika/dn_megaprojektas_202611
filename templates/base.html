@@ -96,7 +96,35 @@
   Django · SQLite · Bootstrap 5 · htmx
 </footer>
 
+<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3 d-print-none" id="app-toasts" style="z-index: 1090"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // htmx užklausos neturi kabėti amžinai (ypač telefone su nestabiliu ryšiu):
+  // po 20 s nutraukiama, o apie bet kokią klaidą parodomas pranešimas – mygtukai vėl veikia.
+  htmx.config.timeout = 20000;
+  (function () {
+    function toast(text) {
+      const box = document.getElementById("app-toasts");
+      const el = document.createElement("div");
+      el.className = "toast align-items-center text-bg-danger border-0";
+      el.setAttribute("role", "alert");
+      el.innerHTML = '<div class="d-flex"><div class="toast-body"></div>' +
+        '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Uždaryti"></button></div>';
+      el.querySelector(".toast-body").textContent = text;
+      box.appendChild(el);
+      el.addEventListener("hidden.bs.toast", () => el.remove());
+      bootstrap.Toast.getOrCreateInstance(el, { delay: 6000 }).show();
+    }
+    const NETWORK = "Nepavyko susisiekti su serveriu. Patikrinkite interneto ryšį ir bandykite dar kartą.";
+    document.body.addEventListener("htmx:timeout", () => toast("Serveris per ilgai neatsako. Bandykite dar kartą."));
+    document.body.addEventListener("htmx:sendError", () => toast(NETWORK));
+    document.body.addEventListener("htmx:responseError", (e) => {
+      const status = e.detail.xhr ? e.detail.xhr.status : "";
+      toast(`Nepavyko įvykdyti (serverio klaida ${status}). Bandykite dar kartą.`);
+    });
+  })();
+</script>
 {% block scripts %}{% endblock %}
 <script>
   if ("serviceWorker" in navigator) {
