@@ -7,6 +7,7 @@
   <div class="card-body p-2">
     <a href="{% url 'inventory:item_detail' item.pk %}" class="stretched-link text-decoration-none fw-semibold d-block text-truncate">{{ item.name }}</a>
     <div class="small text-body-secondary">
+      <div>ID {{ item.pk }}</div>
       {% with loc=item.effective_location %}
         {% if loc %}<div class="text-truncate">{% icon "pin" %} {{ loc.name }}</div>{% endif %}
       {% endwith %}

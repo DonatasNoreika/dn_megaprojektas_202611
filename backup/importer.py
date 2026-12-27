@@ -16,6 +16,10 @@ from storyteller.models import Listener, Story, Telling
 from .exporter import FORMAT_NAME
 
 
+# didesnių ID neperimam – sugadintas failas galėtų išnaudoti visą SQLite numeraciją
+MAX_KEPT_ID = 1_000_000_000
+
+
 class ImportError_(Exception):
     """Klaida, kurią rodome vartotojui."""
 
@@ -58,6 +62,7 @@ class Importer:
         )}
         self.missing_files = []
         self.renamed_bands = []
+        self.changed_item_ids = 0  # kiek daiktų gavo naują ID (senas buvo užimtas)
         self._saved_files = []  # jei importas nepavyks – ištrinsim
 
     # ---------- skaitymas ----------
@@ -83,6 +88,19 @@ class Importer:
         if table not in self.tables:
             return []
         return conn.execute(f"SELECT * FROM {table} ORDER BY {order}").fetchall()
+
+    def _keep_ids(self, model, rows):
+        """Kuriuos ID iš failo galima palikti originalius (dar niekieno neužimti).
+
+        Grąžina (eilutės, laisvi ID). Eilutės su paliekamais ID eina pirmos, kad
+        naujai sugeneruotas ID neužimtų numerio, kurio reikės vėlesnei eilutei.
+        """
+        taken = set(model.objects.values_list("pk", flat=True))
+        free = {
+            r["id"] for r in rows
+            if isinstance(r["id"], int) and 0 < r["id"] <= MAX_KEPT_ID and r["id"] not in taken
+        }
+        return sorted(rows, key=lambda r: r["id"] not in free), free
 
     # ---------- failai ----------
 
@@ -143,20 +161,26 @@ class Importer:
     def _import_inventory(self, conn):
         loc_map = {}
         existing = {l.name.lower(): l for l in Location.objects.filter(user=self.user)}
-        for r in self._rows(conn, "locations"):
+        rows, free_ids = self._keep_ids(Location, self._rows(conn, "locations"))
+        for r in rows:
             name = _text(r["name"], 100).strip()
             if not name:
                 continue
             loc = existing.get(name.lower())
             if loc is None:  # tos pačios vietos nedubliuojam
-                loc = Location.objects.create(user=self.user, name=name, description=_text(r["description"]))
+                loc = Location.objects.create(
+                    pk=r["id"] if r["id"] in free_ids else None,
+                    user=self.user, name=name, description=_text(r["description"]),
+                )
                 existing[name.lower()] = loc
                 self.stats["locations"] += 1
             loc_map[r["id"]] = loc
 
         item_map, parents = {}, {}
-        for r in self._rows(conn, "items"):
+        rows, free_ids = self._keep_ids(Item, self._rows(conn, "items"))
+        for r in rows:
             item = Item(
+                pk=r["id"] if r["id"] in free_ids else None,  # ID užrašytas ant lipdukų
                 user=self.user,
                 name=_text(r["name"], 200) or "Be pavadinimo",
                 description=_text(r["description"]),
@@ -167,7 +191,9 @@ class Importer:
                     self._attach(item.thumbnail, r["thumbnail_file"])
             elif r["photo_file"]:
                 self.missing_files.append(r["photo_file"])
-            item.save()
+            item.save(force_insert=True)  # niekada neperrašom esamo daikto
+            if item.pk != r["id"]:
+                self.changed_item_ids += 1
             item_map[r["id"]] = item
             if r["parent_id"] is not None:
                 parents[item.pk] = r["parent_id"]

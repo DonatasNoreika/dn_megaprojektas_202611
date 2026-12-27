@@ -1,7 +1,9 @@
+import re
+
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Count, Exists, OuterRef, Q
+from django.db.models import Case, Count, Exists, OuterRef, Q, Value, When
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -15,6 +17,9 @@ from .forms import ItemForm, LocationForm, TransferForm
 from .models import Item, ItemTransfer, Location, delete_file
 
 MODULE = "inventory"
+
+# daikto ID paieškoje, kaip užrašyta ant lipduko: 146, #146, ID 146, DN-146
+ITEM_ID_RE = re.compile(r"(?:#|id|dn)?[\s-]*(\d{1,9})", re.IGNORECASE | re.ASCII)
 
 
 def _is_htmx(request):
@@ -75,7 +80,15 @@ def index(request):
         location_param, title = "", "Visi daiktai"
 
     if q:
-        items = items.filter(search_index__contains=q.lower())
+        match = Q(search_index__contains=q.lower())
+        id_match = ITEM_ID_RE.fullmatch(q)
+        if id_match:
+            item_id = int(id_match.group(1))
+            items = items.filter(match | Q(pk=item_id)).order_by(
+                Case(When(pk=item_id, then=Value(0)), default=Value(1)), "name"
+            )
+        else:
+            items = items.filter(match)
 
     ctx = {
         "items": items,

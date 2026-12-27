@@ -8,6 +8,7 @@
     <div class="fw-semibold text-truncate">{{ item.name }}</div>
     {% if item.description %}<div class="small text-body-secondary text-truncate">{{ item.description }}</div>{% endif %}
   </div>
+  <span class="small text-body-secondary text-nowrap">ID {{ item.pk }}</span>
   <div class="d-none d-md-flex flex-column align-items-end small text-body-secondary text-nowrap item-row-meta">
     {% with loc=item.effective_location %}{% if loc %}<span>{% icon "pin" %} {{ loc.name }}</span>{% endif %}{% endwith %}
     {% if item.parent %}<span>{% icon "inside" %} {{ item.parent.name }}</span>{% endif %}

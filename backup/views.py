@@ -69,6 +69,12 @@ def _run_import(request, form):
     )
     for original, new in importer.renamed_bands:
         messages.info(request, f"Grupė „{original}“ jau buvo, todėl importuota kaip „{new}“.")
+    if importer.changed_item_ids:
+        messages.warning(
+            request,
+            f"Daiktų, gavusių naują ID (senas jau užimtas): {importer.changed_item_ids}. "
+            "Jų lipdukų numeriai nebeatitinka.",
+        )
     if importer.missing_files:
         messages.warning(
             request,
